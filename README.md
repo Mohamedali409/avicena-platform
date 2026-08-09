@@ -378,6 +378,7 @@ PAYMOB_API_KEY=your_paymob_api_key
 
 - CI/CD pipeline
 - Kubernetes deployment manifests
+- Refresh token rotation + CSRF protection
 
 
 **Phase 7 🚧 — Polish & Hardening**
@@ -387,7 +388,6 @@ PAYMOB_API_KEY=your_paymob_api_key
 - Full per-endpoint API documentation
 - Automated testing (unit/integration)
 - Audit logs
-- Refresh token rotation + CSRF protection
 
 ---
 
