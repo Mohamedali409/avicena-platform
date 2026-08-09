@@ -51,10 +51,26 @@ export interface DoctorProfileInput {
   start_booked?: { from?: number; to?: number; booking_period?: number };
 }
 
-// PUT /api/doctor/profile — JSON body. The backend accepts address/start_booked
-// as objects (it JSON.parses only if they arrive as strings).
-export const updateDoctorProfile = async (input: DoctorProfileInput) => {
-  await api.put("/api/doctor/profile", input);
+// PUT /api/doctor/profile — JSON body, or multipart when uploading an avatar.
+export const updateDoctorProfile = async (
+  input: DoctorProfileInput,
+  image?: File,
+) => {
+  if (!image) {
+    await api.put("/api/doctor/profile", input);
+    return;
+  }
+  const fd = new FormData();
+  if (input.fees != null) fd.append("fees", String(input.fees));
+  if (input.consultation_fees != null)
+    fd.append("consultation_fees", String(input.consultation_fees));
+  if (input.available != null) fd.append("available", String(input.available));
+  if (input.phone != null) fd.append("phone", input.phone);
+  if (input.address) fd.append("address", JSON.stringify(input.address));
+  if (input.start_booked)
+    fd.append("start_booked", JSON.stringify(input.start_booked));
+  fd.append("image", image);
+  await api.put("/api/doctor/profile", fd);
 };
 
 export interface DoctorAppointment {

@@ -93,8 +93,9 @@ const getProfile = async (docId) => {
 const updateProfile = async (
   docId,
   { fees, consultation_fees, address, available, phone, start_booked },
+  imageFile,
 ) => {
-  await doctorRepository.findDoctorAndUpdate(docId, {
+  const update = {
     fees,
     consultation_fees,
     address: typeof address === "string" ? JSON.parse(address) : address,
@@ -104,8 +105,12 @@ const updateProfile = async (
       typeof start_booked === "string"
         ? JSON.parse(start_booked)
         : start_booked,
-  });
+  };
 
+  // Avatar stored locally under uploads/ and served from /uploads.
+  if (imageFile) update.image = `/uploads/${imageFile.filename}`;
+
+  await doctorRepository.findDoctorAndUpdate(docId, update);
   await deleteCache(`doctor:${docId}:profile`);
 };
 

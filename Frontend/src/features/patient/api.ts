@@ -35,7 +35,7 @@ export interface ProfileInput {
 }
 
 // PUT /api/user/profile — backend expects multipart/form-data.
-export const updateProfile = async (input: ProfileInput) => {
+export const updateProfile = async (input: ProfileInput, image?: File) => {
   const fd = new FormData();
   if (input.name) fd.append("name", input.name);
   if (input.phone) fd.append("phone", input.phone);
@@ -44,6 +44,7 @@ export const updateProfile = async (input: ProfileInput) => {
   if (input.nationality) fd.append("nationality", input.nationality);
   if (input.nationalId) fd.append("nationalId", input.nationalId);
   if (input.address) fd.append("address", JSON.stringify(input.address));
+  if (image) fd.append("image", image);
   const { data } = await api.put("/api/user/profile", fd);
   return data;
 };

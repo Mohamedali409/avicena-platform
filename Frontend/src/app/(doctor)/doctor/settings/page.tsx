@@ -7,6 +7,7 @@ import {
   updateDoctorProfile,
   clearDoctorSlots,
 } from "@/features/doctor/api";
+import { mediaUrl } from "@/lib/media";
 
 export default function DoctorSettingsPage() {
   const qc = useQueryClient();
@@ -28,6 +29,7 @@ export default function DoctorSettingsPage() {
     booking_period: "",
   });
   const [saved, setSaved] = useState(false);
+  const [image, setImage] = useState<File | null>(null);
 
   useEffect(() => {
     if (profile) {
@@ -59,9 +61,10 @@ export default function DoctorSettingsPage() {
           to: Number(form.to) || 17,
           booking_period: Number(form.booking_period) || 30,
         },
-      }),
+      }, image ?? undefined),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["doctor-profile-full"] });
+      setImage(null);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     },
@@ -95,6 +98,31 @@ export default function DoctorSettingsPage() {
           }}
           className="space-y-6 rounded-xl bg-white p-6 shadow-card"
         >
+          {/* Avatar */}
+          <div className="flex items-center gap-4 border-b border-outline-variant pb-5">
+            <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-primary-container text-white">
+              {image || profile.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={image ? URL.createObjectURL(image) : mediaUrl(profile.image)}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <span className="material-symbols-outlined text-[32px]">person</span>
+              )}
+            </div>
+            <label className="cursor-pointer rounded-lg border border-outline-variant px-3 py-2 text-label-md text-primary hover:bg-surface-container-low">
+              تغيير الصورة
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => setImage(e.target.files?.[0] ?? null)}
+              />
+            </label>
+          </div>
+
           {/* Availability toggle */}
           <div className="flex items-center justify-between rounded-xl bg-surface-container-low p-4">
             <div>

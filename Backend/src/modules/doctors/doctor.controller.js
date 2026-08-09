@@ -24,7 +24,7 @@ const getProfile = catchAsync(async (req, res) => {
 });
 
 const updateProfile = catchAsync(async (req, res) => {
-  await doctorService.updateProfile(req.docId, req.body);
+  await doctorService.updateProfile(req.docId, req.body, req.file);
   successResponse(res, "Profile updated success");
 });
 

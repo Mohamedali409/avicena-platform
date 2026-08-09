@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getProfile, updateProfile } from "@/features/patient/api";
 import type { ProfileInput } from "@/features/patient/api";
+import { mediaUrl } from "@/lib/media";
 
 const FIELDS: { key: keyof ProfileInput; label: string; type?: string }[] = [
   { key: "name", label: "الاسم" },
@@ -22,6 +23,7 @@ export default function PatientProfilePage() {
   });
 
   const [form, setForm] = useState<ProfileInput>({});
+  const [image, setImage] = useState<File | null>(null);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -38,9 +40,10 @@ export default function PatientProfilePage() {
   }, [profile]);
 
   const save = useMutation({
-    mutationFn: () => updateProfile(form),
+    mutationFn: () => updateProfile(form, image ?? undefined),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["profile"] });
+      setImage(null);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     },
@@ -68,9 +71,13 @@ export default function PatientProfilePage() {
           {/* Avatar + email */}
           <div className="flex items-center gap-4 border-b border-outline-variant pb-5">
             <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-primary-container text-white">
-              {profile.image ? (
+              {image || profile.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={profile.image} alt="" className="h-full w-full object-cover" />
+                <img
+                  src={image ? URL.createObjectURL(image) : mediaUrl(profile.image)}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <span className="material-symbols-outlined text-[32px]">person</span>
               )}
@@ -78,6 +85,15 @@ export default function PatientProfilePage() {
             <div>
               <p className="text-label-md text-on-surface">{profile.name ?? "—"}</p>
               <p className="text-caption text-on-surface-variant">{profile.email}</p>
+              <label className="mt-1 inline-block cursor-pointer text-caption text-primary hover:underline">
+                تغيير الصورة
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => setImage(e.target.files?.[0] ?? null)}
+                />
+              </label>
             </div>
           </div>
 

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/store/auth.store";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { mediaUrl } from "@/lib/media";
 
 const profilePathFor = (role?: string) =>
   role === "doctor"
@@ -57,7 +58,7 @@ export function PortalAccountMenu() {
         className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-primary-container text-sm font-bold text-white ring-2 ring-primary-container/20 transition-all hover:brightness-110"
       >
         {user.image ? (
-          <img src={user.image} alt="" className="h-full w-full object-cover" />
+          <img src={mediaUrl(user.image)} alt="" className="h-full w-full object-cover" />
         ) : (
           initial
         )}

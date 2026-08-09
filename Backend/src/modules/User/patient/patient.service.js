@@ -69,8 +69,9 @@ const updateProfile = async (userId, body, imageFile) => {
     address: typeof address === "string" ? JSON.parse(address) : address,
   };
 
-  if (imageFile)
-    update.image = await uploadImage(imageFile.path, "avicena/users");
+  // Stored locally under uploads/ and served from /uploads (Cloudinary creds
+  // are not configured; this works out of the box).
+  if (imageFile) update.image = `/uploads/${imageFile.filename}`;
 
   await userRepository.updateUserById(userId, update);
   await deleteCache(`user:${userId}:profile`);

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { doctorGuard } from "../../shared/guards/doctor.guard.js";
+import upload from "../../shared/middleware/multer.midleware.js";
 import * as doctorController from "./doctor.controller.js";
 
 const router = Router();
@@ -13,7 +14,7 @@ router.use(doctorGuard);
 
 // Profile
 router.get("/profile", doctorController.getProfile);
-router.put("/profile", doctorController.updateProfile);
+router.put("/profile", upload.single("image"), doctorController.updateProfile);
 
 // Appointments
 router.get("/appointments", doctorController.getAppointments);
