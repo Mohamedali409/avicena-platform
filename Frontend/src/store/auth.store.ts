@@ -32,6 +32,8 @@ interface AuthState {
   /** Verify the email OTP → backend sets the auth cookies and logs the user in. */
   verifyEmail: (email: string, otp: string) => Promise<Session>;
   googleLogin: (credential: string) => Promise<Session>;
+  /** Merge partial fields into the stored user (e.g. after a profile update). */
+  patchUser: (partial: Partial<Session["user"]>) => void;
 
   logout: () => Promise<void>;
 }
@@ -46,6 +48,17 @@ export const useAuth = create<AuthState>((set) => ({
   loading: false,
 
   hydrate: () => set({ session: getSession() }),
+
+  patchUser: (partial) =>
+    set((st) => {
+      if (!st.session) return {};
+      const session = {
+        ...st.session,
+        user: { ...st.session.user, ...partial },
+      };
+      saveSession(session);
+      return { session };
+    }),
 
   login: async (email, password) => {
     set({ loading: true });

@@ -8,6 +8,7 @@ import { PublicFooter } from "@/components/public/PublicFooter";
 import { MobileBottomNav } from "@/components/public/MobileBottomNav";
 import { getDoctor } from "@/features/doctors/api";
 import { BookingWidget } from "@/features/booking/components/BookingWidget";
+import { mediaUrl } from "@/lib/media";
 
 const HOURS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس"];
 
@@ -80,7 +81,7 @@ export default function DoctorDetailPage() {
                     <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-2xl bg-surface-container text-primary ring-4 ring-white md:h-36 md:w-36">
                       {doctor.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={doctor.image} alt={doctor.doctorName} className="h-full w-full object-cover" />
+                        <img src={mediaUrl(doctor.image)} alt={doctor.doctorName} className="h-full w-full object-cover" />
                       ) : (
                         <span className="material-symbols-outlined text-[64px]">stethoscope</span>
                       )}

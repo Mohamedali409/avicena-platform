@@ -8,6 +8,7 @@ import { PublicFooter } from "@/components/public/PublicFooter";
 import { MobileBottomNav } from "@/components/public/MobileBottomNav";
 import { getDoctors, type Doctor } from "@/features/doctors/api";
 import { DoctorMap } from "@/components/public/DoctorMap";
+import { mediaUrl } from "@/lib/media";
 
 // Stitch design placeholder photos — swap for real doctor.image from the API later.
 const PHOTOS = [
@@ -18,7 +19,7 @@ const PHOTOS = [
 ];
 
 const imgFor = (image: string | undefined, i: number) =>
-  image?.startsWith("http") ? image : PHOTOS[i % PHOTOS.length];
+  mediaUrl(image) ?? PHOTOS[i % PHOTOS.length];
 
 const SAMPLE: Doctor[] = [
   { _id: "s1", doctorName: "د. ليلى الماجد", specialization: "أخصائية أمراض القلب", degree: "دكتوراه في جراحة القلب والأوعية الدموية", expertise: "15", fees: 250, available: true, image: PHOTOS[0] },

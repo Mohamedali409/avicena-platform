@@ -49,6 +49,12 @@ export interface DoctorProfileInput {
   phone?: string;
   address?: { line1?: string; line2?: string; city?: string };
   start_booked?: { from?: number; to?: number; booking_period?: number };
+  // Professional info shown on the doctor's public page
+  doctorName?: string;
+  specialization?: string;
+  degree?: string;
+  expertise?: string;
+  about?: string;
 }
 
 // PUT /api/doctor/profile — JSON body, or multipart when uploading an avatar.
@@ -69,6 +75,12 @@ export const updateDoctorProfile = async (
   if (input.address) fd.append("address", JSON.stringify(input.address));
   if (input.start_booked)
     fd.append("start_booked", JSON.stringify(input.start_booked));
+  if (input.doctorName != null) fd.append("doctorName", input.doctorName);
+  if (input.specialization != null)
+    fd.append("specialization", input.specialization);
+  if (input.degree != null) fd.append("degree", input.degree);
+  if (input.expertise != null) fd.append("expertise", input.expertise);
+  if (input.about != null) fd.append("about", input.about);
   fd.append("image", image);
   await api.put("/api/doctor/profile", fd);
 };

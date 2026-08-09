@@ -8,9 +8,11 @@ import {
   clearDoctorSlots,
 } from "@/features/doctor/api";
 import { mediaUrl } from "@/lib/media";
+import { useAuth } from "@/store/auth.store";
 
 export default function DoctorSettingsPage() {
   const qc = useQueryClient();
+  const patchUser = useAuth((s) => s.patchUser);
   const { data: profile, isLoading } = useQuery({
     queryKey: ["doctor-profile-full"],
     queryFn: getDoctorProfile,
@@ -27,6 +29,11 @@ export default function DoctorSettingsPage() {
     from: "",
     to: "",
     booking_period: "",
+    doctorName: "",
+    specialization: "",
+    degree: "",
+    expertise: "",
+    about: "",
   });
   const [saved, setSaved] = useState(false);
   const [image, setImage] = useState<File | null>(null);
@@ -44,6 +51,11 @@ export default function DoctorSettingsPage() {
         from: String(profile.start_booked?.from ?? ""),
         to: String(profile.start_booked?.to ?? ""),
         booking_period: String(profile.start_booked?.booking_period ?? ""),
+        doctorName: profile.doctorName ?? "",
+        specialization: profile.specialization ?? "",
+        degree: profile.degree ?? "",
+        expertise: profile.expertise ?? "",
+        about: profile.about ?? "",
       });
     }
   }, [profile]);
@@ -61,9 +73,20 @@ export default function DoctorSettingsPage() {
           to: Number(form.to) || 17,
           booking_period: Number(form.booking_period) || 30,
         },
+        doctorName: form.doctorName,
+        specialization: form.specialization,
+        degree: form.degree,
+        expertise: form.expertise,
+        about: form.about,
       }, image ?? undefined),
-    onSuccess: () => {
+    onSuccess: async () => {
       qc.invalidateQueries({ queryKey: ["doctor-profile-full"] });
+      try {
+        const fresh = await getDoctorProfile();
+        patchUser({ image: fresh.image, name: fresh.doctorName });
+      } catch {
+        /* header will refresh on next login */
+      }
       setImage(null);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
@@ -121,6 +144,30 @@ export default function DoctorSettingsPage() {
                 onChange={(e) => setImage(e.target.files?.[0] ?? null)}
               />
             </label>
+          </div>
+
+          {/* Professional info — shown on the public doctor page */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={label}>اسم الطبيب</label>
+              <input className={field} value={form.doctorName} onChange={(e) => set("doctorName", e.target.value)} />
+            </div>
+            <div>
+              <label className={label}>التخصص</label>
+              <input className={field} value={form.specialization} onChange={(e) => set("specialization", e.target.value)} />
+            </div>
+            <div>
+              <label className={label}>الدرجة العلمية</label>
+              <input className={field} value={form.degree} onChange={(e) => set("degree", e.target.value)} />
+            </div>
+            <div>
+              <label className={label}>سنوات الخبرة</label>
+              <input className={field} value={form.expertise} onChange={(e) => set("expertise", e.target.value)} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={label}>نبذة</label>
+              <textarea className={field} rows={3} value={form.about} onChange={(e) => set("about", e.target.value)} />
+            </div>
           </div>
 
           {/* Availability toggle */}

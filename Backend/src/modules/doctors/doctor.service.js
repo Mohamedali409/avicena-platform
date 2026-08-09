@@ -92,15 +92,34 @@ const getProfile = async (docId) => {
 
 const updateProfile = async (
   docId,
-  { fees, consultation_fees, address, available, phone, start_booked },
+  {
+    fees,
+    consultation_fees,
+    address,
+    available,
+    phone,
+    start_booked,
+    doctorName,
+    specialization,
+    degree,
+    expertise,
+    about,
+  },
   imageFile,
 ) => {
+  // Only include provided fields (undefined ones are skipped by Mongoose) so
+  // a partial form never wipes the rest of the profile.
   const update = {
     fees,
     consultation_fees,
-    address: typeof address === "string" ? JSON.parse(address) : address,
     available,
     phone,
+    doctorName,
+    specialization,
+    degree,
+    expertise,
+    about,
+    address: typeof address === "string" ? JSON.parse(address) : address,
     start_booked:
       typeof start_booked === "string"
         ? JSON.parse(start_booked)
@@ -112,6 +131,8 @@ const updateProfile = async (
 
   await doctorRepository.findDoctorAndUpdate(docId, update);
   await deleteCache(`doctor:${docId}:profile`);
+  // Public listing is cached — clear it so the doctor's page reflects changes.
+  await deleteCache("doctors:list");
 };
 
 // ── Appointments ──────────────────────────────────────

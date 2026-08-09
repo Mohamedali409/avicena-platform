@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getProfile, updateProfile } from "@/features/patient/api";
 import type { ProfileInput } from "@/features/patient/api";
 import { mediaUrl } from "@/lib/media";
+import { useAuth } from "@/store/auth.store";
 
 const FIELDS: { key: keyof ProfileInput; label: string; type?: string }[] = [
   { key: "name", label: "الاسم" },
@@ -17,6 +18,7 @@ const FIELDS: { key: keyof ProfileInput; label: string; type?: string }[] = [
 
 export default function PatientProfilePage() {
   const qc = useQueryClient();
+  const patchUser = useAuth((s) => s.patchUser);
   const { data: profile, isLoading } = useQuery({
     queryKey: ["profile"],
     queryFn: getProfile,
@@ -41,8 +43,14 @@ export default function PatientProfilePage() {
 
   const save = useMutation({
     mutationFn: () => updateProfile(form, image ?? undefined),
-    onSuccess: () => {
+    onSuccess: async () => {
       qc.invalidateQueries({ queryKey: ["profile"] });
+      try {
+        const fresh = await getProfile();
+        patchUser({ image: fresh.image, name: fresh.name });
+      } catch {
+        /* header will refresh on next login */
+      }
       setImage(null);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
