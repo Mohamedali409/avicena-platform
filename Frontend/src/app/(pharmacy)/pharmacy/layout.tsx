@@ -20,7 +20,7 @@ export default function PharmacyLayout({
     <RoleGuard role="pharmacy">
       <div className="flex min-h-screen bg-background">
         <PortalSidebar
-          brand={{ icon: "local_pharmacy", label: "الصيدلية" }}
+          brand={{ icon: "local_pharmacy", label: "Avicena" }}
           user={{ icon: "local_pharmacy", roleLabel: "صيدلية" }}
           nav={NAV}
         />

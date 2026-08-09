@@ -14,7 +14,7 @@ export default function LabLayout({ children }: { children: React.ReactNode }) {
     <RoleGuard role="lab">
       <div className="flex min-h-screen bg-background">
         <PortalSidebar
-          brand={{ icon: "biotech", label: "المعمل" }}
+          brand={{ icon: "biotech", label: "Avicena" }}
           user={{ icon: "biotech", roleLabel: "معمل تحاليل" }}
           nav={NAV}
         />

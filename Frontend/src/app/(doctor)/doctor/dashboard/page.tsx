@@ -27,14 +27,19 @@ export default function DoctorDashboard() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
-      <header>
-        <h1 className="text-headline-lg text-on-surface">
-          أهلاً، {name ?? "دكتور"} 🩺
-        </h1>
-        <p className="mt-1 text-body-md text-on-surface-variant">
-          ملخّص عيادتك وأهم الإجراءات السريعة.
-        </p>
-      </header>
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-primary to-primary-container p-6 text-white shadow-card md:p-8">
+        <div className="relative z-10">
+          <h1 className="text-2xl font-bold md:text-3xl">
+            أهلاً، {name ?? "دكتور"} 🩺
+          </h1>
+          <p className="mt-1 text-white/85">
+            ملخّص عيادتك وأهم الإجراءات السريعة
+          </p>
+        </div>
+        <span className="material-symbols-outlined pointer-events-none absolute -left-4 -top-4 text-[140px] text-white/10">
+          stethoscope
+        </span>
+      </div>
 
       {/* Earnings */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -59,9 +64,9 @@ export default function DoctorDashboard() {
         {stats.map((s) => (
           <div
             key={s.label}
-            className="flex items-center gap-4 rounded-xl bg-white p-5 shadow-card"
+            className="flex items-center gap-4 rounded-2xl border border-outline-variant/40 bg-white p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-low text-primary">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-container/10 text-primary-container">
               <span className="material-symbols-outlined">{s.icon}</span>
             </div>
             <div>

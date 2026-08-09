@@ -24,7 +24,7 @@ export default function PatientLayout({ children }: { children: React.ReactNode 
       <CallProvider>
         <div className="flex min-h-screen bg-background">
           <PortalSidebar
-            brand={{ icon: "health_and_safety", label: "ابن سينا" }}
+            brand={{ icon: "health_and_safety", label: "Avicena" }}
             user={{ icon: "person", roleLabel: "مريض" }}
             nav={NAV}
           />

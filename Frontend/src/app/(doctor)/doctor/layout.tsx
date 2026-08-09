@@ -22,7 +22,7 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
       <CallProvider>
         <div className="flex min-h-screen bg-background">
           <PortalSidebar
-            brand={{ icon: "health_and_safety", label: "ابن سينا" }}
+            brand={{ icon: "health_and_safety", label: "Avicena" }}
             user={{ icon: "stethoscope", roleLabel: "طبيب" }}
             nav={NAV}
           />

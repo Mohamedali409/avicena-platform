@@ -62,9 +62,14 @@ export default function PharmacyDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-on-surface">لوحة تحكم الصيدلية</h1>
-        <p className="text-on-surface-variant">نظرة سريعة على طلباتك ومخزونك</p>
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-primary to-primary-container p-6 text-white shadow-card md:p-8">
+        <div className="relative z-10">
+          <h1 className="text-2xl font-bold md:text-3xl">لوحة تحكم الصيدلية 💊</h1>
+          <p className="mt-1 text-white/85">نظرة سريعة على طلباتك ومخزونك</p>
+        </div>
+        <span className="material-symbols-outlined pointer-events-none absolute -left-4 -top-4 text-[140px] text-white/10">
+          local_pharmacy
+        </span>
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

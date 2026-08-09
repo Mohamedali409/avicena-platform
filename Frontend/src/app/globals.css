@@ -18,6 +18,13 @@
   font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
 }
 
+/* Avoid the ligature-text flash ("mail"/"lock"/"login") before the icon font
+   loads: keep icons invisible (but occupying space — no layout shift) until the
+   <html> gets the `symbols-ready` class (added by a script once fonts load). */
+html:not(.symbols-ready) .material-symbols-outlined {
+  visibility: hidden;
+}
+
 /* Arabic-first / RTL default */
 html[dir="rtl"] body {
   text-align: right;

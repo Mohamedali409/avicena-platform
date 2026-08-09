@@ -53,14 +53,19 @@ export default function PatientDashboard() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       {/* Greeting */}
-      <header>
-        <h1 className="text-headline-lg text-on-surface">
-          أهلاً، {name ?? "بك"} 👋
-        </h1>
-        <p className="mt-1 text-body-md text-on-surface-variant">
-          هنا ملخّص نشاطك الصحي وأهم الإجراءات السريعة.
-        </p>
-      </header>
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-primary to-primary-container p-6 text-white shadow-card md:p-8">
+        <div className="relative z-10">
+          <h1 className="text-2xl font-bold md:text-3xl">
+            أهلاً، {name ?? "بك"} 👋
+          </h1>
+          <p className="mt-1 text-white/85">
+            ملخّص نشاطك الصحي وأهم الإجراءات السريعة
+          </p>
+        </div>
+        <span className="material-symbols-outlined pointer-events-none absolute -left-4 -top-4 text-[140px] text-white/10">
+          favorite
+        </span>
+      </div>
 
       {/* Stat tiles */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -68,9 +73,9 @@ export default function PatientDashboard() {
           <Link
             key={c.key}
             href={c.href}
-            className="flex items-center gap-4 rounded-xl bg-white p-5 shadow-card transition-all hover:shadow-card-hover"
+            className="flex items-center gap-4 rounded-2xl border border-outline-variant/40 bg-white p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-low text-primary">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-container/10 text-primary-container">
               <span className="material-symbols-outlined">{c.icon}</span>
             </div>
             <div>

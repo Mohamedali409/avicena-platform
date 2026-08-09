@@ -18,7 +18,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <RoleGuard role="admin">
       <div className="flex min-h-screen bg-background">
         <PortalSidebar
-          brand={{ icon: "admin_panel_settings", label: "لوحة الإدارة" }}
+          brand={{ icon: "admin_panel_settings", label: "Avicena" }}
           nav={NAV}
         />
         <div className="flex min-w-0 flex-1 flex-col">
