@@ -22,6 +22,10 @@ jobs:
       # =========================
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          # Full history so Gitleaks can diff the pushed commit range
+          # (a shallow clone makes `<firstNewCommit>^` an unknown revision).
+          fetch-depth: 0
 
       # =========================
       # Setup Node.js
