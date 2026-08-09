@@ -38,7 +38,7 @@ authRouter.post("/reset-password", authlimiter, resetPassword);
 authRouter.post("/verify-email", authlimiter, verifyEmail);
 authRouter.post("/resend-verification", otpLimiter, resendVerificationOtp);
 authRouter.post("/resend-reset-password", otpLimiter, resendResetPasswordOtp);
-authRouter.post("/change-password", authlimiter, changePassword);
+authRouter.post("/change-password", authlimiter, authGuard, changePassword);
 
 // Admin
 authRouter.post("/admin/login", authlimiter, adminLogin);

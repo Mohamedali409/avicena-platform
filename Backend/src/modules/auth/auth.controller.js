@@ -77,7 +77,11 @@ const resendResetPasswordOtp = catchAsync(async (req, res) => {
 
 // change password
 const changePassword = catchAsync(async (req, res) => {
-  const data = await authService.changePassword(req.userId, req.body);
+  const data = await authService.changePassword(
+    req.userId,
+    req.user.role,
+    req.body,
+  );
 
   messageResponse.successResponse(res, "Password changed successfully", data);
 });

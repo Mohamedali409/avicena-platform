@@ -432,13 +432,19 @@ const changePassword = async (
     throw new ApiError("Invalid account type", 400);
   }
 
-  const user = await repo.findById(userId);
+  let user = await repo.findById(userId);
 
   if (!user) {
     throw new ApiError("User not found", 404);
   }
 
-  const isMatch = await comparePassword(currentPassword, user.password);
+  // findById excludes the password for some roles (doctor/lab/pharmacy) —
+  // re-fetch with it so the current-password check actually works.
+  if (user.password == null && user.email) {
+    user = await repo.findByEmail(user.email);
+  }
+
+  const isMatch = await comparePassword(currentPassword, user?.password);
 
   if (!isMatch) {
     throw new ApiError("Current password is incorrect", 401);
