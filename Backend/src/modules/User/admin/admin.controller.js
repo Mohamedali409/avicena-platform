@@ -35,6 +35,20 @@ const toggleAvailability = catchAsync(async (req, res) => {
   successResponse(res, "Doctor status updated success");
 });
 
+const editDoctor = catchAsync(async (req, res) => {
+  const doctor = await adminService.editDoctor(
+    req.body.docId,
+    req.body,
+    req.file,
+  );
+  successResponse(res, "Doctor updated success", { doctor });
+});
+
+const toggleDoctorStatus = catchAsync(async (req, res) => {
+  await adminService.toggleDoctorStatus(req.body.docId);
+  successResponse(res, "Doctor account status updated success");
+});
+
 // Appointment
 const getAllAppointments = catchAsync(async (req, res) => {
   const appointments = await adminService.getAllAppointment();
@@ -123,6 +137,8 @@ export {
   getDoctors,
   removeDoctor,
   toggleAvailability,
+  editDoctor,
+  toggleDoctorStatus,
   getAllAppointments,
   canceledAppointment,
   getUserAppointment,

@@ -10,6 +10,8 @@ export interface AdminDashboard {
   consultations: number;
   reports: number;
   labs: number;
+  pharmacies: number;
+  pharmacyOrders: number;
   lastAppointment: Array<Record<string, unknown>>;
   lastConsultation: Array<Record<string, unknown>>;
 }
@@ -26,9 +28,16 @@ export interface AdminDoctor {
   doctorName: string;
   email?: string;
   specialization?: string;
+  degree?: string;
+  expertise?: string;
+  about?: string;
+  phone?: string;
   fees?: number;
+  consultation_fees?: number;
   available?: boolean;
+  isActive?: boolean;
   image?: string;
+  address?: { line1?: string; line2?: string; city?: string };
 }
 
 export const getAdminDoctors = async (): Promise<AdminDoctor[]> => {
@@ -49,14 +58,26 @@ export const toggleDoctorAvailability = async (docId: string) => {
   await api.patch("/api/admin/doctors/availability", { docId });
 };
 
+// PUT /api/admin/doctors — multipart; FormData must carry docId + fields.
+export const editAdminDoctor = async (fd: FormData) => {
+  await api.put("/api/admin/doctors", fd);
+};
+
+// Soft delete / restore (flips isActive).
+export const toggleDoctorStatus = async (docId: string) => {
+  await api.patch("/api/admin/doctors/status", { docId });
+};
+
 // ── Users ──────────────────────────────────────────────
 export interface AdminUser {
   _id: string;
   name?: string;
   email: string;
   phone?: string;
+  image?: string;
   isActive?: boolean;
   isVerified?: boolean;
+  createdAt?: string;
 }
 
 export const getAdminUsers = async (): Promise<AdminUser[]> => {
@@ -102,9 +123,14 @@ export const completeAdminAppointment = async (a: AdminAppointment) => {
 // ── Reports ────────────────────────────────────────────
 export interface AdminReport {
   _id: string;
-  userData?: { name?: string };
-  docData?: { doctorName?: string };
+  userData?: { name?: string; email?: string; phone?: string };
+  docData?: { doctorName?: string; specialization?: string };
+  complaint?: string;
+  examination?: string;
   diagnosis: string;
+  treatment?: Array<{ name: string; dosage?: string; duration?: string }>;
+  notes?: string;
+  nextVisit?: string;
   createdAt: string;
 }
 
@@ -117,17 +143,78 @@ export const deleteAdminReport = async (reportId: string) => {
   await api.delete("/api/admin/report", { data: { reportId } });
 };
 
-// ── Labs (public list) ─────────────────────────────────
+// ── Labs ───────────────────────────────────────────────
 export interface AdminLab {
   _id: string;
   name: string;
   email?: string;
-  address?: { city?: string };
+  phone?: string;
+  image?: string;
+  address?: { line1?: string; line2?: string; city?: string };
   isVerified?: boolean;
   isActive?: boolean;
 }
 
+// Public list (active only) — kept for compatibility.
 export const getAdminLabs = async (): Promise<AdminLab[]> => {
   const { data } = await api.get("/api/lab");
   return (data.labs ?? []) as AdminLab[];
+};
+
+// Admin list — every lab incl. inactive/unverified.
+export const getAdminLabsAll = async (): Promise<AdminLab[]> => {
+  const { data } = await api.get("/api/lab/admin/all");
+  return (data.labs ?? []) as AdminLab[];
+};
+
+export const addAdminLab = async (fd: FormData) => {
+  await api.post("/api/lab", fd);
+};
+
+export const editAdminLab = async (id: string, fd: FormData) => {
+  await api.put(`/api/lab/${id}`, fd);
+};
+
+export const toggleLabStatus = async (id: string) => {
+  await api.patch(`/api/lab/${id}/status`);
+};
+
+export const toggleLabVerify = async (id: string) => {
+  await api.patch(`/api/lab/${id}/verify`);
+};
+
+// ── Pharmacies (admin accounts) ────────────────────────
+export interface AdminPharmacy {
+  _id: string;
+  pharmacyName: string;
+  ownerName?: string;
+  email?: string;
+  phone?: string;
+  licenseNumber?: string;
+  description?: string;
+  image?: string;
+  address?: { line1?: string; line2?: string; city?: string };
+  isVerified?: boolean;
+  isActive?: boolean;
+}
+
+export const getAdminPharmacies = async (): Promise<AdminPharmacy[]> => {
+  const { data } = await api.get("/api/pharmacy/admin/all");
+  return (data.pharmacies ?? []) as AdminPharmacy[];
+};
+
+export const addAdminPharmacy = async (fd: FormData) => {
+  await api.post("/api/pharmacy", fd);
+};
+
+export const editAdminPharmacy = async (id: string, fd: FormData) => {
+  await api.put(`/api/pharmacy/${id}`, fd);
+};
+
+export const togglePharmacyStatus = async (id: string) => {
+  await api.patch(`/api/pharmacy/${id}/status`);
+};
+
+export const togglePharmacyVerify = async (id: string) => {
+  await api.patch(`/api/pharmacy/${id}/verify`);
 };

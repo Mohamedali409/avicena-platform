@@ -13,8 +13,10 @@ router.get("/dashboard", adminController.getDashboard);
 // Doctors
 router.post("/doctors", upload.single("image"), adminController.addDoctor);
 router.get("/doctors", adminController.getDoctors);
+router.put("/doctors", upload.single("image"), adminController.editDoctor);
 router.delete("/doctors", adminController.removeDoctor);
 router.patch("/doctors/availability", adminController.toggleAvailability);
+router.patch("/doctors/status", adminController.toggleDoctorStatus);
 
 // Appointments
 router.get("/appointment", adminController.getAllAppointments);

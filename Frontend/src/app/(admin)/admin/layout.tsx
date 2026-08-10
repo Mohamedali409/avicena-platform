@@ -10,6 +10,7 @@ const NAV = [
   { href: "/admin/reports", label: "التقارير", icon: "description" },
   { href: "/admin/labs", label: "المعامل", icon: "biotech" },
   { href: "/admin/pharmacies", label: "الصيدليات", icon: "local_pharmacy" },
+  { href: "/admin/settings", label: "الإعدادات", icon: "settings" },
 ];
 
 // AdminLayout — operations console. Guarded to role=admin.

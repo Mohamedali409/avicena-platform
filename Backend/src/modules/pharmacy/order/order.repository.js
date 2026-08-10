@@ -28,6 +28,8 @@ const updateOrder = (id, data) =>
 const findByReference = (reference) =>
   Order.findOne({ "payment.reference": reference });
 
+const getOrderCountDocuments = () => Order.countDocuments();
+
 export {
   createOrder,
   findById,
@@ -35,4 +37,5 @@ export {
   findByPharmacy,
   updateOrder,
   findByReference,
+  getOrderCountDocuments,
 };

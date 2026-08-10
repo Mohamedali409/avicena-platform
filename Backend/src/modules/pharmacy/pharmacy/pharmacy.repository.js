@@ -23,6 +23,13 @@ const getAllPharmacies = () => {
     isActive: true,
   }).select("-password");
 };
+
+// Admin listing — every pharmacy regardless of isActive/isVerified.
+const getAllPharmaciesAdmin = () => {
+  return Pharmacy.find().select("-password").sort({ createdAt: -1 });
+};
+
+const getPharmacyCountDocuments = () => Pharmacy.countDocuments();
 // Find pharmacies near a [lng, lat] point, within maxDistance meters.
 const findNearby = (lng, lat, maxDistanceMeters = 10000) =>
   Pharmacy.find({
@@ -42,4 +49,6 @@ export {
   findPharmacyById,
   updatePharmacy,
   getAllPharmacies,
+  getAllPharmaciesAdmin,
+  getPharmacyCountDocuments,
 };

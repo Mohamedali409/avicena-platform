@@ -25,7 +25,38 @@ const updateLabeProfile = catchAsync(async (req, res) => {
 // add lab by admin
 const addLab = catchAsync(async (req, res) => {
   await labService.addLab(req.body, req.file);
-  successResponse(res, "Done create lab account");
+  successResponse(res, "Done create lab account", {}, 201);
 });
 
-export { getAllLabs, getLabById, getLabProfile, updateLabeProfile, addLab };
+// ── Admin management ──────────────────────────────────
+const getAllLabsAdmin = catchAsync(async (req, res) => {
+  const labs = await labService.getAllLabsAdmin();
+  successResponse(res, "All labs (admin)", { labs });
+});
+
+const editLab = catchAsync(async (req, res) => {
+  const lab = await labService.editLab(req.params.id, req.body, req.file);
+  successResponse(res, "Lab updated success", { lab });
+});
+
+const toggleLabStatus = catchAsync(async (req, res) => {
+  await labService.toggleLabStatus(req.params.id);
+  successResponse(res, "Lab account status updated success");
+});
+
+const toggleLabVerify = catchAsync(async (req, res) => {
+  await labService.toggleLabVerify(req.params.id);
+  successResponse(res, "Lab verification updated success");
+});
+
+export {
+  getAllLabs,
+  getLabById,
+  getLabProfile,
+  updateLabeProfile,
+  addLab,
+  getAllLabsAdmin,
+  editLab,
+  toggleLabStatus,
+  toggleLabVerify,
+};

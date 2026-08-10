@@ -65,6 +65,17 @@ export const resendResetPasswordRequest = async (email: string) => {
   return data as { message: string };
 };
 
+export const changePasswordRequest = async (
+  currentPassword: string,
+  newPassword: string,
+) => {
+  const { data } = await api.post("/api/auth/change-password", {
+    currentPassword,
+    newPassword,
+  });
+  return data as { message: string };
+};
+
 export const googleLoginRequest = async (credential: string) => {
   const { data } = await api.post("/api/auth/google", {
     idToken: credential,

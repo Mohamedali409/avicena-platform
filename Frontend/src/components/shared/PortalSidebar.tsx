@@ -59,17 +59,20 @@ export function PortalSidebar({ brand, user, nav }: PortalSidebarProps) {
         }`}
       >
         {/* Brand */}
-        <div className="mb-6 flex items-center gap-2 px-2 py-3">
-          <span className="material-symbols-outlined text-primary">
-            {brand.icon}
-          </span>
-          <span className="text-headline-md text-on-surface">{brand.label}</span>
+        <div className="mb-6 flex items-center gap-3 px-1 py-2">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-container text-white shadow-sm">
+            <span className="material-symbols-outlined text-[26px]">{brand.icon}</span>
+          </div>
+          <div>
+            <p className="text-lg font-bold leading-snug text-primary">{brand.label}</p>
+            <p className="text-[11px] font-medium text-on-surface-variant">منصة الرعاية المتكاملة</p>
+          </div>
         </div>
 
         {/* User */}
         {user && (
-          <div className="mb-4 flex items-center gap-3 rounded-xl bg-surface-container-low p-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-container text-white">
+          <div className="mb-4 flex items-center gap-3 rounded-xl border border-outline-variant/30 bg-surface-container-low p-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary bg-primary-container/20 text-primary">
               <span className="material-symbols-outlined">{user.icon}</span>
             </div>
             <div className="min-w-0">
@@ -91,13 +94,16 @@ export function PortalSidebar({ brand, user, nav }: PortalSidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-label-md transition-colors ${
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-label-md transition-all ${
                   active
-                    ? "bg-primary-container text-white"
+                    ? "border-r-4 border-primary bg-primary-container/15 font-bold text-primary shadow-sm"
                     : "text-on-surface-variant hover:bg-surface-container-low hover:text-primary"
                 }`}
               >
-                <span className="material-symbols-outlined text-[20px]">
+                <span
+                  className="material-symbols-outlined text-[22px]"
+                  style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                >
                   {item.icon}
                 </span>
                 <span>{item.label}</span>
@@ -109,7 +115,7 @@ export function PortalSidebar({ brand, user, nav }: PortalSidebarProps) {
         {/* Logout */}
         <button
           onClick={() => setConfirmLogout(true)}
-          className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-label-md text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container"
+          className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-error-container/80 px-4 py-2.5 text-label-md font-medium text-on-error-container transition-colors hover:bg-error-container"
         >
           <span className="material-symbols-outlined text-[20px]">logout</span>
           <span>تسجيل الخروج</span>

@@ -5,11 +5,13 @@ import * as consultationRepository from "../../consultations/consultation.reposi
 import * as reportRepository from "../../report/report.repository.js";
 import * as labRepository from "../../labs/labs.repository.js";
 import * as pharmaciesRepository from "../../pharmacy/pharmacy/pharmacy.repository.js";
+import * as orderRepository from "../../pharmacy/order/order.repository.js";
 import ApiError from "../../../shared/utils/ApiError.js";
 import { uploadImage } from "../../../infrastructure/storage/cloudinary.service.js";
 import { removeSlot } from "../../../shared/utils/slots.utils.js";
 import validator from "validator";
 import bcrypt from "bcryptjs";
+import { deleteCache } from "../../../infrastructure/redis/cache.service.js";
 const hashPassword = async (plain) => {
   const salt = await bcrypt.genSalt(10);
   return bcrypt.hash(plain, salt);
@@ -26,15 +28,25 @@ const parseMaybeJson = (value, fallback) => {
 };
 // ── Dashboard ─────────────────────────────────────────
 const getDashboard = async () => {
-  const [doctors, users, appointments, consultations, reports, labs] =
-    await Promise.all([
-      doctorRepository.getDoctorCountDocuments(),
-      userRepository.getUserCountDocuments(),
-      appointmentRepository.getAppointmentCountDocuments(),
-      consultationRepository.getConsultationCountDocuments(),
-      reportRepository.getReportCountDocuments(),
-      labRepository.getLabCountDocuments(),
-    ]);
+  const [
+    doctors,
+    users,
+    appointments,
+    consultations,
+    reports,
+    labs,
+    pharmacies,
+    pharmacyOrders,
+  ] = await Promise.all([
+    doctorRepository.getDoctorCountDocuments(),
+    userRepository.getUserCountDocuments(),
+    appointmentRepository.getAppointmentCountDocuments(),
+    consultationRepository.getConsultationCountDocuments(),
+    reportRepository.getReportCountDocuments(),
+    labRepository.getLabCountDocuments(),
+    pharmaciesRepository.getPharmacyCountDocuments(),
+    orderRepository.getOrderCountDocuments(),
+  ]);
 
   const [lastAppointment, lastConsultation] = await Promise.all([
     appointmentRepository.getLastAppointment(),
@@ -48,6 +60,8 @@ const getDashboard = async () => {
     consultations,
     reports,
     labs,
+    pharmacies,
+    pharmacyOrders,
     lastAppointment,
     lastConsultation,
   };
@@ -147,7 +161,60 @@ const toggleDoctorAvailability = async (docId) => {
   const newDoctorState = await doctorRepository.findDoctorAndUpdate(docId, {
     available: !doc.available,
   });
+  await deleteCache("doctors:list");
   return newDoctorState;
+};
+
+// Admin edit of a doctor's full profile. Only provided fields are applied.
+const editDoctor = async (docId, body, imageFile) => {
+  const doc = await doctorRepository.findDoctorById(docId);
+  if (!doc) throw new ApiError("This Doctor Not Found", 404);
+
+  const {
+    doctorName,
+    specialization,
+    degree,
+    expertise,
+    about,
+    phone,
+    fees,
+    consultation_fees,
+    address,
+    start_booked,
+  } = body;
+
+  const update = {};
+  if (doctorName != null) update.doctorName = doctorName;
+  if (specialization != null) update.specialization = specialization;
+  if (degree != null) update.degree = degree;
+  if (expertise != null) update.expertise = expertise;
+  if (about != null) update.about = about;
+  if (phone != null) update.phone = phone;
+  if (fees != null) update.fees = Number(fees);
+  if (consultation_fees != null)
+    update.consultation_fees = Number(consultation_fees);
+  if (address != null) update.address = parseMaybeJson(address, undefined);
+  if (start_booked != null)
+    update.start_booked = parseMaybeJson(start_booked, undefined);
+  if (imageFile)
+    update.image = await uploadImage(imageFile.path, "avicena/doctors");
+
+  const updated = await doctorRepository.findDoctorAndUpdate(docId, update);
+  await deleteCache("doctors:list");
+  await deleteCache(`doctor:${docId}:profile`);
+  return updated;
+};
+
+// Soft delete / restore — flips isActive (findDoctorActive filters on it, so a
+// deactivated doctor drops out of the public listing but stays recoverable).
+const toggleDoctorStatus = async (docId) => {
+  const doc = await doctorRepository.findDoctorById(docId);
+  if (!doc) throw new ApiError("The Doctor Not Found", 404);
+  const updated = await doctorRepository.findDoctorAndUpdate(docId, {
+    isActive: !doc.isActive,
+  });
+  await deleteCache("doctors:list");
+  return updated;
 };
 
 // ── Appointments ──────────────────────────────────────
@@ -297,50 +364,14 @@ const toggleUserStatus = async (userId) => {
   return await userRepository.toggleUserStatus(userId, user.isActive);
 };
 
-// ── Pharmacy ──────────────────────────────────────
-const addPharmacy = async (body, imageFile) => {
-  const {
-    pharmacyName,
-    email,
-    password,
-    phone,
-    licenseNumber,
-    address,
-    workingHours,
-    delivery,
-  } = body;
-
-  if (!pharmacyName || !email || !password || !phone || !address)
-    throw new ApiError("All filed is required.", 400);
-
-  if (!validator.isEmail(email))
-    throw new ApiError("The email is not valid", 400);
-
-  if (password.length < 8)
-    throw new ApiError("The password must be bigger than 8 char.", 400);
-
-  const exists = await pharmaciesRepository.findPharmacyByEmail(email);
-  if (exists) throw new ApiError("this email user before.", 409);
-
-  const hashed = await hashPassword(password);
-  const imageUrl = imageFile
-    ? await uploadImage(imageFile.path, "avicena/pharmacies")
-    : undefined;
-
-  const pharmacy = await pharmaciesRepository.createPharmacy({
-    pharmacyName,
-    email,
-    password: hashPassword,
-  });
-
-  // TODO
-};
 export {
   getDashboard,
   addDoctor,
   getDoctors,
   removeDoctor,
   toggleDoctorAvailability,
+  editDoctor,
+  toggleDoctorStatus,
   getAllAppointment,
   getUserAppointment,
   cancelAppointment,

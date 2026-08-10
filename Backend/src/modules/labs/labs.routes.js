@@ -19,7 +19,10 @@ router.put(
 );
 
 // Admin only
-
+router.get("/admin/all", adminGuard, labController.getAllLabsAdmin);
 router.post("/", adminGuard, upload.single("image"), labController.addLab);
+router.put("/:id", adminGuard, upload.single("image"), labController.editLab);
+router.patch("/:id/status", adminGuard, labController.toggleLabStatus);
+router.patch("/:id/verify", adminGuard, labController.toggleLabVerify);
 
 export default router;

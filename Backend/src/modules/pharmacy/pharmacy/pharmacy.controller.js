@@ -26,4 +26,44 @@ const updateProfile = catchAsync(async (req, res) => {
   successResponse(res, "The profile update successfully.", { pharmacy });
 });
 
-export { getAllPharmacies, getPharmacyById, getProfile, updateProfile };
+// ── Admin management ──────────────────────────────────
+const getAllPharmaciesAdmin = catchAsync(async (req, res) => {
+  const pharmacies = await pharmacyService.getAllPharmaciesAdmin();
+  successResponse(res, "All pharmacies (admin)", { pharmacies });
+});
+
+const addPharmacy = catchAsync(async (req, res) => {
+  const pharmacy = await pharmacyService.addPharmacy(req.body, req.file);
+  successResponse(res, "Pharmacy created success", { pharmacy }, 201);
+});
+
+const editPharmacy = catchAsync(async (req, res) => {
+  const pharmacy = await pharmacyService.editPharmacy(
+    req.params.id,
+    req.body,
+    req.file,
+  );
+  successResponse(res, "Pharmacy updated success", { pharmacy });
+});
+
+const togglePharmacyStatus = catchAsync(async (req, res) => {
+  await pharmacyService.togglePharmacyStatus(req.params.id);
+  successResponse(res, "Pharmacy account status updated success");
+});
+
+const togglePharmacyVerify = catchAsync(async (req, res) => {
+  await pharmacyService.togglePharmacyVerify(req.params.id);
+  successResponse(res, "Pharmacy verification updated success");
+});
+
+export {
+  getAllPharmacies,
+  getPharmacyById,
+  getProfile,
+  updateProfile,
+  getAllPharmaciesAdmin,
+  addPharmacy,
+  editPharmacy,
+  togglePharmacyStatus,
+  togglePharmacyVerify,
+};

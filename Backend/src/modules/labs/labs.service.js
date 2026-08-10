@@ -5,7 +5,19 @@ import {
 } from "../../infrastructure/redis/cache.service.js";
 import { uploadImage } from "../../infrastructure/storage/cloudinary.service.js";
 import ApiError from "../../shared/utils/ApiError.js";
+import bcrypt from "bcryptjs";
+import validator from "validator";
 import * as labRepository from "./labs.repository.js";
+
+const parseMaybeJson = (value, fallback) => {
+  if (value == null) return fallback;
+  if (typeof value !== "string") return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+};
 
 const getAllLabs = async () => {
   const cached = await getCache("labs:list");
@@ -56,7 +68,7 @@ const addLab = async (body, imageFile) => {
     password,
     phone,
     address,
-    certification,
+    certifications,
     tests,
     workingHours,
   } = body;
@@ -67,11 +79,14 @@ const addLab = async (body, imageFile) => {
   if (!validator.isEmail(email))
     throw new ApiError("The email is not valid", 400);
 
+  if (!password || password.length < 8)
+    throw new ApiError("Password must be at least 8 characters", 400);
+
   const exists = await labRepository.findLabByEmail(email);
   if (exists) throw new ApiError("The email is used before", 409);
 
-  const slat = await bcrypt.getSalt(10);
-  const hashed = await bcrypt.hash(password, slat);
+  const salt = await bcrypt.genSalt(10);
+  const hashed = await bcrypt.hash(password, salt);
   const imageUrl = imageFile
     ? await uploadImage(imageFile.path, "avicena/labs")
     : undefined;
@@ -82,18 +97,76 @@ const addLab = async (body, imageFile) => {
     password: hashed,
     phone,
     image: imageUrl,
-    address: typeof address === "string" ? JSON.parse(address) : address,
-    certification:
-      typeof certification === "string"
-        ? JSON.parse(certification)
-        : certification || [],
-    tests: typeof tests === "string" ? JSON.parse(tests) : tests || [],
-    workingHours:
-      typeof workingHours === "string"
-        ? JSON.parse(workingHours)
-        : workingHours || [],
+    address: parseMaybeJson(address, undefined),
+    certifications: parseMaybeJson(certifications, []),
+    tests: parseMaybeJson(tests, []),
+    workingHours: parseMaybeJson(workingHours, undefined),
+    // Admin-created accounts are trusted and usable immediately.
+    isActive: true,
+    isVerified: true,
   });
 
   await deleteCache("labs:list");
 };
-export { getAllLabs, getLabById, getLabProfile, updateLabeProfile, addLab };
+
+// ── Admin management ──────────────────────────────────
+const getAllLabsAdmin = async () => {
+  return labRepository.findAllLabs();
+};
+
+const editLab = async (labId, body, imageFile) => {
+  const lab = await labRepository.findLabById(labId);
+  if (!lab) throw new ApiError("The lab not found", 404);
+
+  const { name, phone, address, workingHours, tests, certifications } = body;
+  const update = {};
+  if (name != null) update.name = name;
+  if (phone != null) update.phone = phone;
+  if (address != null) update.address = parseMaybeJson(address, undefined);
+  if (workingHours != null)
+    update.workingHours = parseMaybeJson(workingHours, undefined);
+  if (tests != null) update.tests = parseMaybeJson(tests, undefined);
+  if (certifications != null)
+    update.certifications = parseMaybeJson(certifications, undefined);
+  if (imageFile)
+    update.image = await uploadImage(imageFile.path, "avicena/labs");
+
+  const updated = await labRepository.updateLab(labId, update);
+  await deleteCache("labs:list");
+  await deleteCache(`lab:${labId}:profile`);
+  return updated;
+};
+
+// Soft delete / restore — findLabs filters isActive, so a deactivated lab drops
+// from the public listing while staying recoverable.
+const toggleLabStatus = async (labId) => {
+  const lab = await labRepository.findLabById(labId);
+  if (!lab) throw new ApiError("The lab not found", 404);
+  const updated = await labRepository.updateLab(labId, {
+    isActive: !lab.isActive,
+  });
+  await deleteCache("labs:list");
+  return updated;
+};
+
+const toggleLabVerify = async (labId) => {
+  const lab = await labRepository.findLabById(labId);
+  if (!lab) throw new ApiError("The lab not found", 404);
+  const updated = await labRepository.updateLab(labId, {
+    isVerified: !lab.isVerified,
+  });
+  await deleteCache("labs:list");
+  return updated;
+};
+
+export {
+  getAllLabs,
+  getLabById,
+  getLabProfile,
+  updateLabeProfile,
+  addLab,
+  getAllLabsAdmin,
+  editLab,
+  toggleLabStatus,
+  toggleLabVerify,
+};

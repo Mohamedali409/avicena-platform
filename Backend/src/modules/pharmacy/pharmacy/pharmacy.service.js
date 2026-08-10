@@ -69,4 +69,127 @@ const updatePharmacyProfile = async (pharmacyId, body, imageFile) => {
   return updated;
 };
 
-export { getAllPharmacies, getPharmacyById, updatePharmacyProfile, getProfile };
+// ── Admin management ──────────────────────────────────
+const getAllPharmaciesAdmin = () => pharmacyRepository.getAllPharmaciesAdmin();
+
+const addPharmacy = async (body, imageFile) => {
+  const {
+    pharmacyName,
+    ownerName,
+    email,
+    password,
+    phone,
+    licenseNumber,
+    address,
+    description,
+    workingHours,
+    delivery,
+  } = body;
+
+  if (
+    !pharmacyName ||
+    !ownerName ||
+    !email ||
+    !password ||
+    !phone ||
+    !licenseNumber ||
+    !address
+  )
+    throw new ApiError("All fields are required.", 400);
+
+  if (!validator.isEmail(email))
+    throw new ApiError("The email is not valid", 400);
+
+  if (password.length < 8)
+    throw new ApiError("Password must be at least 8 characters", 400);
+
+  const exists = await pharmacyRepository.findPharmacyByEmail(email);
+  if (exists) throw new ApiError("This email is used before.", 409);
+
+  const hashed = await hashPassword(password);
+  const imageUrl = imageFile
+    ? await uploadImage(imageFile.path, "avicena/pharmacies")
+    : undefined;
+
+  const pharmacy = await pharmacyRepository.createPharmacy({
+    pharmacyName,
+    ownerName,
+    email,
+    password: hashed,
+    phone,
+    licenseNumber,
+    image: imageUrl,
+    description: description || "",
+    address: parseMaybeJson(address, undefined),
+    workingHours: parseMaybeJson(workingHours, undefined),
+    delivery: parseMaybeJson(delivery, undefined),
+  });
+
+  await deleteCache("pharmacies:list");
+  return pharmacy;
+};
+
+const editPharmacy = async (id, body, imageFile) => {
+  const pharmacy = await pharmacyRepository.findPharmacyById(id);
+  if (!pharmacy) throw new ApiError("The Pharmacy not found.", 404);
+
+  const {
+    pharmacyName,
+    ownerName,
+    phone,
+    licenseNumber,
+    address,
+    description,
+    workingHours,
+    delivery,
+  } = body;
+
+  const update = {};
+  if (pharmacyName != null) update.pharmacyName = pharmacyName;
+  if (ownerName != null) update.ownerName = ownerName;
+  if (phone != null) update.phone = phone;
+  if (licenseNumber != null) update.licenseNumber = licenseNumber;
+  if (description != null) update.description = description;
+  if (address != null) update.address = parseMaybeJson(address, undefined);
+  if (workingHours != null)
+    update.workingHours = parseMaybeJson(workingHours, undefined);
+  if (delivery != null) update.delivery = parseMaybeJson(delivery, undefined);
+  if (imageFile)
+    update.image = await uploadImage(imageFile.path, "avicena/pharmacies");
+
+  const updated = await pharmacyRepository.updatePharmacy(id, update);
+  await deleteCache("pharmacies:list");
+  return updated;
+};
+
+const togglePharmacyStatus = async (id) => {
+  const pharmacy = await pharmacyRepository.findPharmacyById(id);
+  if (!pharmacy) throw new ApiError("The Pharmacy not found.", 404);
+  const updated = await pharmacyRepository.updatePharmacy(id, {
+    isActive: !pharmacy.isActive,
+  });
+  await deleteCache("pharmacies:list");
+  return updated;
+};
+
+const togglePharmacyVerify = async (id) => {
+  const pharmacy = await pharmacyRepository.findPharmacyById(id);
+  if (!pharmacy) throw new ApiError("The Pharmacy not found.", 404);
+  const updated = await pharmacyRepository.updatePharmacy(id, {
+    isVerified: !pharmacy.isVerified,
+  });
+  await deleteCache("pharmacies:list");
+  return updated;
+};
+
+export {
+  getAllPharmacies,
+  getPharmacyById,
+  updatePharmacyProfile,
+  getProfile,
+  getAllPharmaciesAdmin,
+  addPharmacy,
+  editPharmacy,
+  togglePharmacyStatus,
+  togglePharmacyVerify,
+};

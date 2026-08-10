@@ -16,6 +16,11 @@ const findLabs = () => {
   return Lab.find({ isActive: true }).select("-password");
 };
 
+// Admin listing — every lab regardless of isActive/isVerified.
+const findAllLabs = () => {
+  return Lab.find().select("-password").sort({ createdAt: -1 });
+};
+
 const findLabById = (labId) => {
   return Lab.findById(labId).select("-password");
 };
@@ -28,6 +33,7 @@ export {
   findLabByEmail,
   getLabCountDocuments,
   findLabs,
+  findAllLabs,
   findLabById,
   updateLab,
 };
