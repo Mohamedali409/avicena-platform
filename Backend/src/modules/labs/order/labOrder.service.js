@@ -15,12 +15,11 @@ const STATUS_LABEL = {
   rejected: "مرفوض",
 };
 
-// Notifications type must be within the model enum → use "system".
 const notify = (recipientId, recipientType, title, message, data = {}) =>
   createNotification({
     recipientId,
     recipientType,
-    type: "system",
+    type: "order",
     title,
     message,
     data,
@@ -88,7 +87,7 @@ const createOrder = async (userId, body) => {
     "user",
     "تم استلام طلبك",
     `تم إنشاء طلب التحاليل ${order.orderNumber} بنجاح`,
-    { orderId: order._id },
+    { orderId: order._id, kind: "lab" },
   );
 
   return order;
@@ -144,7 +143,7 @@ const updateStatus = async (labId, orderId, status, { note, resultUrl } = {}) =>
     "user",
     "تحديث حالة التحاليل",
     `طلبك ${order.orderNumber} أصبح: ${STATUS_LABEL[status] || status}`,
-    { orderId: order._id, status },
+    { orderId: order._id, status, kind: "lab" },
   );
 
   return updated;

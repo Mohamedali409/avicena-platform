@@ -74,14 +74,12 @@ const completeAppointment = catchAsync(async (req, res) => {
 
 const getAllConsultations = catchAsync(async (req, res) => {
   const consultations = await adminService.getAllConsultation();
-  successResponse(res, "All Consultation get success");
+  successResponse(res, "All Consultation get success", { consultations });
 });
 
 const getUserConsultation = catchAsync(async (req, res) => {
-  const userConsultation = await adminService.getUserConsultation(
-    req.body.userId,
-  );
-  successResponse(res, "Done get user consultations");
+  const consultations = await adminService.getUserConsultation(req.body.userId);
+  successResponse(res, "Done get user consultations", { consultations });
 });
 
 const cancelConsultation = catchAsync(async (req, res) => {
@@ -101,7 +99,7 @@ const getAllReports = catchAsync(async (req, res) => {
 });
 
 const getUserReports = catchAsync(async (req, res) => {
-  const reports = await adminService.getAllReports();
+  const reports = await adminService.getUserReports(req.body.userId);
   successResponse(res, "Done get all user reports", { reports });
 });
 
@@ -122,7 +120,8 @@ const getAllUsers = catchAsync(async (req, res) => {
 });
 
 const searchUsers = catchAsync(async (req, res) => {
-  const users = await adminService.searchUsers(req.body.q);
+  // GET request — the query term comes from the query string (?q=…).
+  const users = await adminService.searchUsers(req.query.q ?? req.body?.q);
   successResponse(res, "Search result", { users });
 });
 

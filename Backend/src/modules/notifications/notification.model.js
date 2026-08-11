@@ -5,7 +5,7 @@ const notificationSchema = new mongoose.Schema(
     recipientId: { type: mongoose.Schema.Types.ObjectId, required: true },
     recipientType: {
       type: String,
-      enum: ["user", "doctor", "admin", "lab"],
+      enum: ["user", "doctor", "admin", "lab", "pharmacy"],
       required: true,
     },
     type: {
@@ -18,6 +18,7 @@ const notificationSchema = new mongoose.Schema(
         "payment",
         "chat",
         "chat_request",
+        "order",
       ],
       required: true,
     },

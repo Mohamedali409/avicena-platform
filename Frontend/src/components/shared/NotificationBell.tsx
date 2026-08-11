@@ -10,6 +10,7 @@ const iconFor = (type: string) => {
   if (type === "consultation") return "videocam";
   if (type === "chat" || type === "chat_request") return "forum";
   if (type === "appointment") return "event";
+  if (type === "order") return "receipt_long";
   return "notifications";
 };
 
@@ -54,6 +55,8 @@ export function NotificationBell() {
     // notification (has roomId only) is not.
     if (n.type === "consultation" && d.consultationId)
       return `${base}/consultations`;
+    if (n.type === "order" && base === "/patient")
+      return d.kind === "lab" ? "/patient/lab-orders" : "/patient/orders";
     return null;
   };
 
