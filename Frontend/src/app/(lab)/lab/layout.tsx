@@ -4,6 +4,7 @@ import { PortalHeader } from "@/components/shared/PortalHeader";
 
 const NAV = [
   { href: "/lab/dashboard", label: "لوحة التحكم", icon: "space_dashboard" },
+  { href: "/lab/orders", label: "الطلبات", icon: "receipt_long" },
   { href: "/lab/profile", label: "ملف المعمل", icon: "biotech" },
   { href: "/lab/tests", label: "قائمة التحاليل", icon: "labs" },
 ];

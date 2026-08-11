@@ -11,6 +11,7 @@ import consultationRouter from "./src/modules/consultations/consultation.routes.
 
 import reportRouter from "./src/modules/report/report.routes.js";
 import labRouter from "./src/modules/labs/labs.routes.js";
+import labOrderRouter from "./src/modules/labs/order/labOrder.route.js";
 
 import chatRouter from "./src/modules/chat/chat.routes.js";
 import videoRouter from "./src/modules/video-call/video.routes.js";
@@ -91,6 +92,8 @@ app.use("/api/consultation", consultationRouter);
 app.use("/api/report", reportRouter);
 // lab
 app.use("/api/lab", labRouter);
+// lab test orders
+app.use("/api/lab-order", labOrderRouter);
 
 app.use("/appointment", appointmentRouter);
 // consultation

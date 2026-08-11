@@ -10,6 +10,7 @@ const NAV = [
   { href: "/patient/reports", label: "تقاريري", icon: "description" },
   { href: "/patient/pharmacies", label: "الصيدليات", icon: "local_pharmacy" },
   { href: "/patient/orders", label: "طلباتي", icon: "shopping_bag" },
+  { href: "/patient/lab-orders", label: "التحاليل", icon: "biotech" },
   { href: "/patient/chat", label: "المحادثات", icon: "forum" },
   { href: "/patient/subscriptions", label: "الاشتراك", icon: "workspace_premium" },
   { href: "/patient/profile", label: "الملف الشخصي", icon: "person" },

@@ -199,22 +199,22 @@ export interface AdminPharmacy {
 }
 
 export const getAdminPharmacies = async (): Promise<AdminPharmacy[]> => {
-  const { data } = await api.get("/api/pharmacy/admin/all");
+  const { data } = await api.get("/api/v1/pharmacy/admin/all");
   return (data.pharmacies ?? []) as AdminPharmacy[];
 };
 
 export const addAdminPharmacy = async (fd: FormData) => {
-  await api.post("/api/pharmacy", fd);
+  await api.post("/api/v1/pharmacy", fd);
 };
 
 export const editAdminPharmacy = async (id: string, fd: FormData) => {
-  await api.put(`/api/pharmacy/${id}`, fd);
+  await api.put(`/api/v1/pharmacy/${id}`, fd);
 };
 
 export const togglePharmacyStatus = async (id: string) => {
-  await api.patch(`/api/pharmacy/${id}/status`);
+  await api.patch(`/api/v1/pharmacy/${id}/status`);
 };
 
 export const togglePharmacyVerify = async (id: string) => {
-  await api.patch(`/api/pharmacy/${id}/verify`);
+  await api.patch(`/api/v1/pharmacy/${id}/verify`);
 };

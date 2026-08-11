@@ -3,11 +3,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { PublicHeader } from "@/components/public/PublicHeader";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import { MobileBottomNav } from "@/components/public/MobileBottomNav";
 import { getLabById, type Lab, type LabTest } from "@/features/labs/api";
+import { createLabOrder } from "@/features/labs/orders.api";
+import { useAuth } from "@/store/auth.store";
 
 const FALLBACK_IMG =
   "https://lh3.googleusercontent.com/aida-public/AB6AXuB4TpUL3jVd8WJbhHv5xw4tFKO0xhGobewpYa81Yvwi2G5RRzTCBMXyIHghdptV5-7xhzHyUxTE6KDgXr9pXlCLKXKb93fn_GoMBjhMVX1DmWmO82dCZnzxcOHsUEBqgW8FKcr8mQHyXDGdBiGBzHVkATLoVl-Jn6wQAJ3OKiy7dfwbb8VgBCT4Yuua9aUzmtOYP7TFdaFmxpd4_SA83-rEhx8PsR4i8CHiMqAkOcf2a2rGVhyMDKZAWzGC0-GUVhvvnnIS1GzU3-k";
@@ -37,6 +39,14 @@ export default function LabDetailPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [q, setQ] = useState("");
 
+  const router = useRouter();
+  const session = useAuth((s) => s.session);
+  const isPatient = session?.role === "patient";
+  const [method, setMethod] = useState<"visit" | "home">("visit");
+  const [phone, setPhone] = useState("");
+  const [placing, setPlacing] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
   useEffect(() => {
     if (id && id !== "sample") getLabById(id).then((l) => { if (l) setLab(l); });
   }, [id]);
@@ -59,6 +69,26 @@ export default function LabDetailPage() {
   const loc = [lab.address?.line1, lab.address?.city].filter(Boolean).join("، ") || "غير محدد";
   const hours = lab.workingHours?.from ? `${lab.workingHours.from} - ${lab.workingHours.to}` : "غير محدد";
   const img = lab.image?.startsWith("http") ? lab.image : FALLBACK_IMG;
+
+  const canOrder = isPatient && lab._id !== "sample" && selected.size > 0;
+  const placeOrder = async () => {
+    setErr(null);
+    setPlacing(true);
+    try {
+      await createLabOrder({
+        labId: lab._id,
+        tests: Array.from(selected),
+        fulfillment: { method, address: { phone } },
+      });
+      router.push("/patient/lab-orders");
+    } catch (e) {
+      setErr(
+        (e as { response?: { data?: { message?: string } } })?.response?.data?.message ??
+          "تعذّر إنشاء الطلب",
+      );
+      setPlacing(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background text-on-surface">
@@ -170,9 +200,49 @@ export default function LabDetailPage() {
                   <span className="text-body-md text-on-surface-variant">الإجمالي ({selected.size} تحليل)</span>
                   <span className="text-headline-md text-primary">{total} ج.م</span>
                 </div>
-                <Link href="/login" className={`flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-headline-md text-white shadow-lg transition-all active:scale-95 ${selected.size ? "bg-primary-container hover:opacity-90" : "pointer-events-none bg-outline-variant"}`}>
-                  تأكيد الحجز
-                </Link>
+                {isPatient ? (
+                  <>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(
+                        [
+                          ["visit", "زيارة المعمل", "location_on"],
+                          ["home", "سحب منزلي", "home_health"],
+                        ] as const
+                      ).map(([m, label, icon]) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setMethod(m)}
+                          className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-label-md transition-colors ${method === m ? "border-primary bg-primary-container/15 font-bold text-primary" : "border-outline-variant text-on-surface-variant hover:bg-surface-container-low"}`}
+                        >
+                          <span className="material-symbols-outlined text-[18px]">{icon}</span>
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <input
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="رقم الهاتف للتواصل"
+                      className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-label-md outline-none focus:border-primary"
+                    />
+                    {err && <p className="text-caption text-error">{err}</p>}
+                    <button
+                      onClick={placeOrder}
+                      disabled={!canOrder || placing}
+                      className={`flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-headline-md text-white shadow-lg transition-all active:scale-95 ${canOrder && !placing ? "bg-primary-container hover:opacity-90" : "pointer-events-none bg-outline-variant"}`}
+                    >
+                      {placing ? "جارٍ الحجز…" : "تأكيد الحجز"}
+                    </button>
+                  </>
+                ) : (
+                  <Link
+                    href="/login"
+                    className={`flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-headline-md text-white shadow-lg transition-all active:scale-95 ${selected.size ? "bg-primary-container hover:opacity-90" : "pointer-events-none bg-outline-variant"}`}
+                  >
+                    سجّل الدخول للحجز
+                  </Link>
+                )}
                 <p className="text-center text-caption text-on-surface-variant">* الدفع بعد إتمام سحب العينة</p>
               </div>
             </div>
