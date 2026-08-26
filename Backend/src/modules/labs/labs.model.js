@@ -28,6 +28,10 @@ const labSchema = new mongoose.Schema(
       line2: { type: String, default: "" },
       city: { type: String, default: "" },
     },
+    location: {
+      type: { type: String, enum: ["Point"], default: "Point" },
+      coordinates: { type: [Number], default: [0, 0] },
+    },
     certifications: [{ type: String }],
     tests: [
       {
@@ -46,6 +50,8 @@ const labSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+labSchema.index({ location: "2dsphere" });
 
 const Lab = mongoose.models.Lab || mongoose.model("Lab", labSchema);
 

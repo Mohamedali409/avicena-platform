@@ -28,6 +28,22 @@ const findLabById = (labId) => {
 const updateLab = (labId, data) => {
   return Lab.findByIdAndUpdate(labId, data, { new: true });
 };
+
+const findNearbyWithTest = (lng, lat, testName, maxDistanceMeters = 15000) =>
+  Lab.find({
+    isActive: true,
+    isVerified: true,
+    "tests.name": { $regex: testName, $options: "i" },
+    location: {
+      $near: {
+        $geometry: { type: "Point", coordinates: [lng, lat] },
+        $maxDistance: maxDistanceMeters,
+      },
+    },
+  })
+    .select("-password")
+    .limit(10);
+
 export {
   createLabeAccount,
   findLabByEmail,
@@ -36,4 +52,5 @@ export {
   findAllLabs,
   findLabById,
   updateLab,
+  findNearbyWithTest,
 };

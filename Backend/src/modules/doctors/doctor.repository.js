@@ -45,6 +45,26 @@ const updateDoctor = (doctorId, data) => {
   return Doctor.findByIdAndUpdate(doctorId, data, { new: true });
 };
 
+const findNearbyBySpecialization = (
+  lng,
+  lat,
+  specialization,
+  maxDistanceMeters = 15000,
+) =>
+  Doctor.find({
+    available: true,
+    isVerified: true,
+    specialization: { $regex: specialization, $options: "i" },
+    location: {
+      $near: {
+        $geometry: { type: "Point", coordinates: [lng, lat] },
+        $maxDistance: maxDistanceMeters,
+      },
+    },
+  })
+    .select("-password -slots_booked")
+    .limit(10);
+
 export {
   createDoctor,
   getDoctors,
@@ -57,4 +77,5 @@ export {
   clearSlots,
   countDocumentsWiteUserId,
   updateDoctor,
+  findNearbyBySpecialization,
 };

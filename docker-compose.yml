@@ -104,7 +104,6 @@ services:
       - avicena-net
 
   # ---------------- Prometheus ----------------
-  # ---------------- Prometheus ----------------
   prometheus:
     image: prom/prometheus:latest
     container_name: avicena-prometheus

@@ -6,6 +6,11 @@ import * as pharmacyRepository from "../pharmacy/pharmacy.repository.js";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { sendPharmacyCredentialsEmail } from "../../../infrastructure/mail/mail.service.js";
+import { logAudit } from "../../../audit/audit.service.js";
+import {
+  AUDIT_ACTIONS,
+  AUDIT_RESOURCES,
+} from "../../../audit/audit.constants.js";
 
 const generatePassword = () => {
   return crypto.randomBytes(6).toString("hex");
@@ -150,7 +155,7 @@ const approveApplication = async (applicationId, adminId) => {
 };
 
 // Reject application
-const rejectApplication = async (id, adminId, rejectReason) => {
+const rejectApplication = async (id, adminId, rejectReason, req) => {
   const application =
     await pharmacyApplicationRepository.findApplicationById(id);
 
@@ -162,12 +167,25 @@ const rejectApplication = async (id, adminId, rejectReason) => {
     throw new ApiError("Application has already been reviewed", 400);
   }
 
-  return pharmacyApplicationRepository.updateApplication(id, {
+  const updated = await pharmacyApplicationRepository.updateApplication(id, {
     status: APPLICATION_STATUS.REJECTED,
     reviewedBy: adminId,
     reviewedAt: new Date(),
     rejectReason,
   });
+
+  logAudit({
+    actorId: adminId,
+    actorRole: "admin",
+    action: AUDIT_ACTIONS.REJECT,
+    resourceType: AUDIT_RESOURCES.PHARMACY_APPLICATION,
+    resourceId: id,
+    description: `Rejected pharmacy application for ${application.pharmacyName} (${application.email})`,
+    metadata: { rejectReason },
+    req,
+  });
+
+  return updated;
 };
 
 // Delete application

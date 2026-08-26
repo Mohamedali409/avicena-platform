@@ -26,3 +26,14 @@ export const normalLimiter = rateLimit({
   legacyHeaders: false,
   message: { success: false, message: "محاولات كثيرة، حاول بعد قليل" },
 });
+
+export const assistantLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-6",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "لقد تجاوزت الحد المسموح به من الرسائل، حاول بعد قليل",
+  },
+});

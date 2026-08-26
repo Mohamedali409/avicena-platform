@@ -81,6 +81,10 @@ const doctorSchema = new mongoose.Schema(
         required: true,
       },
     },
+    location: {
+      type: { type: String, enum: ["Point"], default: "Point" },
+      coordinates: { type: [Number], default: [0, 0] },
+    },
     date: { type: Number, required: [true, "doctor date is required"] },
     slots_booked: { type: Object, default: {} },
     start_booked: {
@@ -103,6 +107,7 @@ const doctorSchema = new mongoose.Schema(
   },
   { minimize: false, timestamps: true },
 );
+doctorSchema.index({ location: "2dsphere" });
 
 const Doctor = mongoose.models.Doctor || mongoose.model("Doctor", doctorSchema);
 

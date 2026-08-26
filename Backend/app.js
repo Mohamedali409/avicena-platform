@@ -25,6 +25,8 @@ import orderRoutes from "./src/modules/pharmacy/order/order.route.js";
 import inventoryRoutes from "./src/modules/pharmacy/inventory/inventory.routes.js";
 import medicationRoutes from "./src/modules/pharmacy/medicine/medication.routes.js";
 import couponRoutes from "./src/modules/pharmacy/coupon/coupon.routes.js";
+import assistantRoutes from "./src/modules/assistant/assistant.routes.js";
+import auditRoutes from "./src/modules/audit/audit.routes.js";
 
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
@@ -80,6 +82,8 @@ app.get("/metrics", async (req, res) => {
 
 // ── API Routes ────────────────────────────────────────────
 app.use("/api/auth", authRouter);
+app.use("/api/assistant", assistantRoutes);
+app.use("/api/admin/audit-logs", auditRoutes);
 app.use("/api/user", userRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/doctor", doctorRouter);
