@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useChat } from "@/features/chat/useChat";
+import { usePresence, lastSeenLabel } from "@/features/chat/usePresence";
 import { uploadVoice } from "@/features/chat/api";
 import type { ChatMessage } from "@/features/chat/types";
 import { getCallHistory } from "@/features/video/api";
@@ -76,6 +77,13 @@ export function ChatRoom({ roomId, selfId, title, onStartCall }: ChatRoomProps) 
     sendVoice,
     notifyTyping,
   } = useChat({ roomId, receiverId, selfId });
+
+  const { online, lastSeen } = usePresence(receiverId);
+  const statusText = peerTyping
+    ? "يكتب الآن…"
+    : online
+      ? "متصل"
+      : lastSeenLabel(lastSeen);
 
   // Call history for THIS conversation, interleaved with the messages so the
   // thread shows "video call · 0:31 / missed" entries inline (WhatsApp-style).
@@ -190,13 +198,20 @@ export function ChatRoom({ roomId, selfId, title, onStartCall }: ChatRoomProps) 
       {/* Header */}
       <header className="flex items-center justify-between border-b border-outline-variant px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-low text-primary">
+          <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-low text-primary">
             <span className="material-symbols-outlined">stethoscope</span>
+            {online && (
+              <span className="absolute -bottom-0.5 -left-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
+            )}
           </div>
           <div>
             <p className="text-label-md text-on-surface">{title ?? "المحادثة"}</p>
-            <p className="text-caption text-on-surface-variant">
-              {peerTyping ? "يكتب الآن…" : "متصل"}
+            <p
+              className={`text-caption ${
+                peerTyping || online ? "text-primary" : "text-on-surface-variant"
+              }`}
+            >
+              {statusText}
             </p>
           </div>
         </div>
