@@ -27,7 +27,7 @@ export default function PatientLabOrdersPage() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-bold text-on-surface md:text-3xl">طلبات التحاليل</h1>
         <p className="mt-1 text-body-md text-on-surface-variant">متابعة تحاليلك ونتائجها</p>

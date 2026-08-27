@@ -55,7 +55,7 @@ export default function PatientMedicationsPage() {
   const stopped = meds.filter((m) => !m.active);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-headline-md text-on-surface">أدويتي</h1>
         <button

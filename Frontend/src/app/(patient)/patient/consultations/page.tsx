@@ -43,7 +43,7 @@ export default function PatientConsultationsPage() {
   });
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="space-y-6">
       <h1 className="text-headline-md text-on-surface">استشاراتي</h1>
 
       {isLoading && (

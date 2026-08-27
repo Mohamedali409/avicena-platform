@@ -38,7 +38,7 @@ export default function PatientSubscriptionsPage() {
   const cancel = useMutation({ mutationFn: cancelSubscription, onSuccess: invalidate });
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="space-y-8">
       <h1 className="text-headline-md text-on-surface">الاشتراك</h1>
 
       {/* Current */}

@@ -41,7 +41,7 @@ export default function PatientChatListPage() {
     selfId ? (roomId.split("_").find((id) => id !== selfId) ?? "") : "";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="space-y-4">
       <h1 className="text-headline-md text-on-surface">المحادثات</h1>
 
       {isLoading && (

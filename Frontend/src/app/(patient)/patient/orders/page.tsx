@@ -31,7 +31,7 @@ export default function PatientOrdersPage() {
   });
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="space-y-5">
       <h1 className="text-2xl font-bold text-on-surface">طلباتي</h1>
 
       <div className="overflow-hidden rounded-xl border border-outline-variant/40 bg-white shadow-card">

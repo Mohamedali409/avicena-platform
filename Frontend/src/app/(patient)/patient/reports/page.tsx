@@ -109,7 +109,7 @@ export default function PatientReportsPage() {
   });
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="space-y-6">
       <h1 className="text-headline-md text-on-surface">تقاريري الطبية</h1>
 
       {isLoading && (

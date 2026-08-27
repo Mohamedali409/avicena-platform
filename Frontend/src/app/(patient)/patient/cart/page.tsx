@@ -55,7 +55,7 @@ export default function PatientCartPage() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl py-16 text-center">
+      <div className="py-16 text-center">
         <span className="material-symbols-outlined text-[48px] text-outline">shopping_cart</span>
         <p className="mt-2 text-on-surface-variant">سلتك فارغة</p>
         <Link href="/patient/pharmacies" className="mt-4 inline-block text-primary hover:underline">
@@ -68,7 +68,7 @@ export default function PatientCartPage() {
   const field = "w-full rounded-lg border border-outline-variant px-3 py-2.5 outline-none focus:border-primary";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="space-y-5">
       <h1 className="text-2xl font-bold text-on-surface">السلة</h1>
       <p className="text-caption text-on-surface-variant">من: {cart.pharmacyName}</p>
 

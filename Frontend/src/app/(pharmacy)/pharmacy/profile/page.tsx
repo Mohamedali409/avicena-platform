@@ -71,7 +71,7 @@ export default function PharmacyProfilePage() {
     "w-full rounded-lg border border-outline-variant px-3 py-2.5 outline-none focus:border-primary";
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
+    <div className="space-y-6">
       <h1 className="text-2xl font-bold text-on-surface">ملف الصيدلية</h1>
 
       <form

@@ -60,7 +60,7 @@ export default function DoctorChatListPage() {
   const busy = accept.isPending || reject.isPending;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       <h1 className="text-headline-md text-on-surface">محادثات المرضى</h1>
 
       {/* Pending requests */}

@@ -76,7 +76,7 @@ export default function DoctorConsultationsPage() {
     "w-full rounded-xl border border-outline-variant bg-white px-4 py-2.5 text-body-md text-on-surface outline-none focus:border-primary";
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-headline-md text-on-surface">الاستشارات</h1>
         <button
