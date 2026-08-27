@@ -1,66 +1,160 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { PublicHeader } from "@/components/public/PublicHeader";
-import { PublicFooter } from "@/components/public/PublicFooter";
-import { MobileBottomNav } from "@/components/public/MobileBottomNav";
+import { useSearchParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { Pagination } from "@/components/public/Pagination";
 import { DoctorMap } from "@/components/public/DoctorMap";
 import { getLabs, type Lab } from "@/features/labs/api";
+import { DesignLabCard } from "@/features/home/design/DesignLabCard";
+import { GOVERNORATES } from "@/features/home/taxonomy";
 
-// Themed lab/facility photos — used as the real image OR a fallback so every card has a photo.
-const PHOTOS = [
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuA7q3qROcmFdCPRfZo5-nx8APO-Ogybqet_q2iA-88y65C5tGImEmhex6K6pmLJ_CWRPFonZmguAjCRafZ5M_tonQLPL_O3edbOoiwdIfOETWKVXDX_A5FLxD8Zp2Fs02-poPvN7p99SIgUclJOFRPA7iMETi2Ee9N8Urr42gBdNg-nEhbMMKunX2uTZbZ1Bwp9AWh9HEDIgeVeUNJZkIOxr3L7m56Tvb9FBBEJLtB3DygxUWX8bxhKUNVEcGhJ0VKKOMSQ9UAVq4M",
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuDqVOjbEskqd53DZHDcjmT3b6x5dDbK6TZEWkkyG6tDfcJ242JsZcue1uoXuus39kI4J2L2-fLV8QBLpfJ-xw8hoFVE2g9AEB-OE9TUbXNvaRTpzAZ6ydpCfjdYe1x3yJgYxfcsNfzKLTRuk5pY_YARyF4ZwGfbkYcC0ROujIS7zgR_kMEMcAKRUdaDyV0en76HH42SCPSmcQleBAISwC2KzyANbKLKGHrAtZLepYn_jqTvPvK9lfJ3GJGdfkPB9opX0KQ22vIuxks",
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuB4TpUL3jVd8WJbhHv5xw4tFKO0xhGobewpYa81Yvwi2G5RRzTCBMXyIHghdptV5-7xhzHyUxTE6KDgXr9pXlCLKXKb93fn_GoMBjhMVX1DmWmO82dCZnzxcOHsUEBqgW8FKcr8mQHyXDGdBiGBzHVkATLoVl-Jn6wQAJ3OKiy7dfwbb8VgBCT4Yuua9aUzmtOYP7TFdaFmxpd4_SA83-rEhx8PsR4i8CHiMqAkOcf2a2rGVhyMDKZAWzGC0-GUVhvvnnIS1GzU3-k",
-];
 
-const imgFor = (image: string | undefined, i: number) =>
-  image?.startsWith("http") ? image : PHOTOS[i % PHOTOS.length];
+const minTestPrice = (lab: Lab) => {
+  const prices = (lab.tests ?? []).map((t) => t.price).filter((p) => p > 0);
+  return prices.length ? Math.min(...prices) : 0;
+};
 
-const SAMPLE: Lab[] = [
-  { _id: "l1", name: "مختبرات البرج", address: { line1: "القاهرة، مدينة نصر" }, workingHours: { from: "08:00", to: "22:00" }, isVerified: true, tests: Array(150).fill({ name: "", price: 0 }), image: PHOTOS[0] },
-  { _id: "l2", name: "مركز ألفا للأشعة", address: { line1: "الجيزة، المهندسين" }, workingHours: { from: "09:00", to: "21:00" }, isVerified: true, tests: Array(120).fill({ name: "", price: 0 }), image: PHOTOS[1] },
-  { _id: "l3", name: "مختبرات طيبة", address: { line1: "الإسكندرية، سموحة" }, workingHours: { from: "00:00", to: "24:00" }, isVerified: true, tests: Array(200).fill({ name: "", price: 0 }) },
-  { _id: "l4", name: "المختبر الحديث", address: { line1: "القاهرة، المعادي" }, workingHours: { from: "09:00", to: "23:00" }, isVerified: false, tests: Array(180).fill({ name: "", price: 0 }) },
-  { _id: "l5", name: "مختبر العناية", address: { line1: "الجيزة، الدقي" }, workingHours: { from: "08:00", to: "20:00" }, isVerified: true, tests: Array(90).fill({ name: "", price: 0 }) },
-];
+interface Filters {
+  governorate: string;
+  tests: string[]; // exact test names the lab must offer
+  verifiedOnly: boolean;
+  priceMax: number;
+  q: string;
+}
+const EMPTY: Filters = { governorate: "", tests: [], verifiedOnly: false, priceMax: 3000, q: "" };
 
-function FilterPanel() {
-  const checkbox = "h-5 w-5 rounded border-outline text-primary-container focus:ring-primary-container";
+function FilterPanel({
+  filters,
+  set,
+  reset,
+  allTests,
+}: {
+  filters: Filters;
+  set: (patch: Partial<Filters>) => void;
+  reset: () => void;
+  allTests: string[];
+}) {
   const optionText = "text-body-md text-on-surface-variant transition-colors group-hover:text-primary";
+  const [mapOpen, setMapOpen] = useState(false);
+  const [testOpen, setTestOpen] = useState(false);
+  const [testSearch, setTestSearch] = useState("");
+
+  const toggleTest = (name: string) =>
+    set({
+      tests: filters.tests.includes(name)
+        ? filters.tests.filter((t) => t !== name)
+        : [...filters.tests, name],
+    });
+
+  const shownTests = testSearch.trim()
+    ? allTests.filter((t) => t.includes(testSearch.trim()))
+    : allTests;
+
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-headline-md text-on-surface">الفلاتر</h2>
-        <button className="text-label-md text-primary hover:underline">مسح الكل</button>
+        <button onClick={reset} className="text-label-md text-primary hover:underline">مسح الكل</button>
       </div>
 
-      <div className="mb-8"><DoctorMap /></div>
+      {/* Map — hidden until requested; picking a city sets the governorate */}
+      <div className="mb-8">
+        <button
+          type="button"
+          onClick={() => setMapOpen((o) => !o)}
+          className="flex w-full items-center justify-between rounded-lg border border-outline-variant bg-white px-4 py-2.5 text-label-md text-on-surface transition-colors hover:border-primary hover:text-primary"
+        >
+          <span className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-[20px]">map</span>
+            {mapOpen ? "إخفاء الخريطة" : "عرض الخريطة"}
+          </span>
+          <span className="material-symbols-outlined text-[20px]">{mapOpen ? "expand_less" : "expand_more"}</span>
+        </button>
+        {mapOpen && (
+          <div className="mt-4">
+            <DoctorMap onCitySelect={(city) => set({ governorate: city })} />
+          </div>
+        )}
+      </div>
 
-      {/* Test type */}
+      {/* Governorate */}
       <div className="mb-8 border-t border-outline-variant/30 pt-6">
-        <p className="mb-4 font-bold text-on-surface">نوع التحاليل</p>
-        <div className="space-y-3">
-          {["تحاليل الدم", "الأشعة والتصوير", "الهرمونات", "الفيتامينات", "PCR / كورونا"].map((s, i) => (
-            <label key={s} className="group flex cursor-pointer items-center gap-3">
-              <input type="checkbox" defaultChecked={i === 0} className={checkbox} />
-              <span className={optionText}>{s}</span>
-            </label>
-          ))}
-        </div>
+        <p className="mb-4 font-bold text-on-surface">المحافظة</p>
+        <select
+          value={filters.governorate}
+          onChange={(e) => set({ governorate: e.target.value })}
+          className="w-full rounded-lg border border-outline-variant bg-white px-4 py-2.5 text-body-md focus:border-primary focus:ring-primary"
+        >
+          <option value="">كل المحافظات</option>
+          {GOVERNORATES.map((g) => <option key={g} value={g}>{g}</option>)}
+        </select>
       </div>
 
-      {/* Open now */}
-      <div className="mb-6 border-t border-outline-variant/30 pt-6">
-        <div className="flex items-center justify-between">
-          <span className="font-bold text-on-surface">مفتوح الآن</span>
-          <label className="relative inline-flex cursor-pointer items-center">
-            <input type="checkbox" className="peer sr-only" defaultChecked />
-            <div className="peer h-6 w-11 rounded-full bg-outline-variant after:absolute after:right-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary-container rtl:peer-checked:after:-translate-x-full" />
-          </label>
-        </div>
+      {/* Available tests — searchable multi-select, collapsed by default */}
+      <div className="mb-8 border-t border-outline-variant/30 pt-6">
+        <button
+          type="button"
+          onClick={() => setTestOpen((o) => !o)}
+          className="mb-4 flex w-full items-center justify-between font-bold text-on-surface"
+        >
+          <span className="flex items-center gap-2">
+            التحاليل المتوفرة
+            {filters.tests.length > 0 && (
+              <span className="rounded-full bg-primary-container px-2 py-0.5 text-caption text-white">{filters.tests.length}</span>
+            )}
+          </span>
+          <span className="material-symbols-outlined text-on-surface-variant">{testOpen ? "expand_less" : "expand_more"}</span>
+        </button>
+        {testOpen && (
+          <div className="space-y-3">
+            <div className="relative">
+              <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[20px] text-outline">search</span>
+              <input
+                value={testSearch}
+                onChange={(e) => setTestSearch(e.target.value)}
+                placeholder="ابحث عن تحليل…"
+                className="w-full rounded-lg border border-outline-variant bg-white py-2 pr-10 pl-3 text-body-md focus:border-primary focus:ring-1 focus:ring-primary/20"
+              />
+            </div>
+
+            {/* Selected chips */}
+            {filters.tests.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {filters.tests.map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => toggleTest(t)}
+                    className="flex items-center gap-1 rounded-full bg-primary-container/10 px-2.5 py-1 text-caption text-primary hover:bg-primary-container/20"
+                  >
+                    {t}
+                    <span className="material-symbols-outlined text-[14px]">close</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="max-h-56 space-y-2.5 overflow-y-auto pl-1 [scrollbar-width:thin]">
+              {shownTests.length === 0 ? (
+                <p className="py-2 text-caption text-on-surface-variant">لا توجد تحاليل مطابقة.</p>
+              ) : (
+                shownTests.map((t) => (
+                  <label key={t} className="group flex cursor-pointer items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={filters.tests.includes(t)}
+                      onChange={() => toggleTest(t)}
+                      className="h-5 w-5 shrink-0 rounded border-outline text-primary-container focus:ring-primary-container"
+                    />
+                    <span className={optionText}>{t}</span>
+                  </label>
+                ))
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Verified only */}
@@ -68,7 +162,12 @@ function FilterPanel() {
         <div className="flex items-center justify-between">
           <span className="font-bold text-on-surface">المعامل الموثّقة فقط</span>
           <label className="relative inline-flex cursor-pointer items-center">
-            <input type="checkbox" className="peer sr-only" />
+            <input
+              type="checkbox"
+              checked={filters.verifiedOnly}
+              onChange={(e) => set({ verifiedOnly: e.target.checked })}
+              className="peer sr-only"
+            />
             <div className="peer h-6 w-11 rounded-full bg-outline-variant after:absolute after:right-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary-container rtl:peer-checked:after:-translate-x-full" />
           </label>
         </div>
@@ -76,100 +175,144 @@ function FilterPanel() {
 
       {/* Price */}
       <div className="border-t border-outline-variant/30 pt-6">
-        <p className="mb-4 font-bold text-on-surface">سعر التحليل (ج.م)</p>
-        <input type="range" min={20} max={500} step={10} defaultValue={150} className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-surface-container-high" style={{ accentColor: "#0e7490" }} />
+        <p className="mb-4 font-bold text-on-surface">أقصى سعر للتحليل (ج.م)</p>
+        <input
+          type="range"
+          min={50}
+          max={3000}
+          step={50}
+          value={filters.priceMax}
+          onChange={(e) => set({ priceMax: Number(e.target.value) })}
+          className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-surface-container-high"
+          style={{ accentColor: "#0e7490" }}
+        />
         <div className="mt-2 flex justify-between text-caption text-on-surface-variant">
-          <span>20</span><span className="font-bold text-primary">150</span><span>500</span>
+          <span>50</span>
+          <span className="font-bold text-primary">{filters.priceMax}</span>
+          <span>3000</span>
         </div>
       </div>
     </div>
   );
 }
 
-function LabCard({ lab, img }: { lab: Lab; img: string }) {
-  const loc = [lab.address?.line1, lab.address?.city].filter(Boolean).join("، ") || "غير محدد";
-  const hours = lab.workingHours?.from ? `${lab.workingHours.from} - ${lab.workingHours.to}` : "غير محدد";
-  return (
-    <div className="group flex flex-col overflow-hidden rounded-xl border border-outline-variant/30 bg-surface-container-lowest shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover">
-      {/* Image on top */}
-      <div className="relative h-44 w-full overflow-hidden">
-        <img alt={lab.name} src={img} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-        {lab.isVerified && (
-          <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-label-md text-green-700 shadow-sm">
-            <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
-            موثّق
-          </span>
-        )}
-      </div>
-
-      {/* Content */}
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="mb-2 text-headline-md text-on-surface transition-colors group-hover:text-primary">{lab.name}</h3>
-        <div className="mb-2 flex items-center gap-2 text-body-md text-on-surface-variant">
-          <span className="material-symbols-outlined text-[20px]">location_on</span>
-          <span className="line-clamp-1">{loc}</span>
-        </div>
-        <div className="mb-4 flex items-center gap-2 text-body-md text-on-surface-variant">
-          <span className="material-symbols-outlined text-[20px]">schedule</span>
-          <span>{hours}</span>
-        </div>
-
-        <div className="mt-auto flex flex-col gap-4 border-t border-outline-variant/30 pt-4">
-          <span className="text-label-md font-bold text-primary">عدد التحاليل المتاحة: {lab.tests?.length ?? 0}+</span>
-          <Link href={`/labs/${lab._id}`} className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary-container py-3 text-label-md text-white shadow-sm transition-all hover:bg-primary active:scale-[0.98]">
-            عرض التحاليل
-            <span className="material-symbols-outlined text-[20px]">arrow_back</span>
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default function LabsPage() {
-  const [labs, setLabs] = useState<Lab[]>(SAMPLE);
+function LabsInner() {
+  const params = useSearchParams();
+  const [filters, setFilters] = useState<Filters>({
+    ...EMPTY,
+    governorate: params.get("governorate") ?? "",
+    q: params.get("q") ?? "",
+  });
+  const [sort, setSort] = useState("relevance");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(true);
+  const [page, setPage] = useState(1);
 
-  useEffect(() => { getLabs().then((list) => { if (list.length) setLabs(list); }); }, []);
+  const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
+  const reset = () => setFilters(EMPTY);
+
+  const { data: labs = [], isLoading } = useQuery({ queryKey: ["labs"], queryFn: getLabs });
+
+  // Unique test names across all labs (for the searchable test filter).
+  const allTests = useMemo(() => {
+    const set = new Set<string>();
+    labs.forEach((l) => (l.tests ?? []).forEach((t) => t.name && set.add(t.name)));
+    return [...set].sort((a, b) => a.localeCompare(b, "ar"));
+  }, [labs]);
+
+  const filtered = useMemo(() => {
+    const q = filters.q.trim();
+    let list = labs.filter((lab) => {
+      const city = lab.address?.city ?? "";
+      if (filters.governorate && city !== filters.governorate) return false;
+      if (filters.verifiedOnly && !lab.isVerified) return false;
+      if (filters.tests.length) {
+        const names = (lab.tests ?? []).map((t) => t.name);
+        // lab must offer ALL selected tests
+        if (!filters.tests.every((sel) => names.includes(sel))) return false;
+      }
+      const mp = minTestPrice(lab);
+      if (mp > 0 && mp > filters.priceMax) return false;
+      if (q && !`${lab.name} ${city}`.includes(q)) return false;
+      return true;
+    });
+    if (sort === "price") list = [...list].sort((a, b) => minTestPrice(a) - minTestPrice(b));
+    return list;
+  }, [labs, filters, sort]);
+
+  // Pagination — 9 per page.
+  useEffect(() => setPage(1), [filters, sort]);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / 9));
+  const safePage = Math.min(page, pageCount);
+  const pageItems = filtered.slice((safePage - 1) * 9, safePage * 9);
 
   return (
-    <div className="min-h-screen bg-background text-on-surface">
-      <PublicHeader active="labs" />
-
-      <main className="mx-auto max-w-container-max px-margin-mobile py-20 md:px-margin-desktop md:py-10">
-        {/* Title + mobile actions */}
+    <div className="min-h-screen bg-transparent text-on-surface">
+      <main className="mx-auto max-w-container-max px-margin-mobile pt-6 pb-24 md:px-margin-desktop md:py-10">
         <div className="mb-6 flex flex-col gap-4">
           <div>
             <h1 className="mb-1 text-headline-lg text-on-surface">المختبرات والتحاليل الطبية</h1>
-            <p className="text-body-md text-on-surface-variant">احجز تحاليلك من أفضل المختبرات المعتمدة.</p>
+            <p className="text-body-md text-on-surface-variant">
+              {isLoading ? "جارٍ التحميل…" : `${filtered.length} مختبر متاح`}
+            </p>
           </div>
-          <div className="flex items-center gap-3">
-            <button onClick={() => setDrawerOpen(true)} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-2.5 text-label-md text-white shadow-md active:scale-95 lg:hidden">
-              <span className="material-symbols-outlined text-[20px]">tune</span>
-              الفلاتر والخريطة
-            </button>
-            <select className="flex-1 rounded-lg border-outline-variant bg-white px-4 py-2.5 text-label-md focus:border-primary focus:ring-primary lg:flex-none">
-              <option>الأكثر صلة</option>
-              <option>الأعلى تقييماً</option>
-              <option>الأقرب</option>
-            </select>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-outline">search</span>
+              <input
+                value={filters.q}
+                onChange={(e) => set({ q: e.target.value })}
+                placeholder="ابحث باسم المختبر أو المدينة…"
+                className="w-full rounded-lg border border-outline-variant bg-white py-2.5 pr-12 pl-4 text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <button onClick={() => setDrawerOpen(true)} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-2.5 text-label-md text-white shadow-md active:scale-95 lg:hidden">
+                <span className="material-symbols-outlined text-[20px]">tune</span>
+                الفلاتر
+              </button>
+              <button onClick={() => setFilterOpen((o) => !o)} className="hidden items-center justify-center gap-2 rounded-lg border border-outline-variant bg-white px-4 py-2.5 text-label-md text-on-surface shadow-sm transition-colors hover:border-primary hover:text-primary lg:flex">
+                <span className="material-symbols-outlined text-[20px]">tune</span>
+                {filterOpen ? "إخفاء الفلاتر" : "إظهار الفلاتر"}
+              </button>
+              <select value={sort} onChange={(e) => setSort(e.target.value)} className="flex-1 rounded-lg border border-outline-variant bg-white px-4 py-2.5 text-label-md focus:border-primary focus:ring-primary lg:flex-none">
+                <option value="relevance">الأكثر صلة</option>
+                <option value="price">السعر: الأقل للأعلى</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        {/* flex-row → filter sidebar on the RIGHT in RTL, cards fill the left */}
         <div className="flex flex-col gap-gutter lg:flex-row">
-          <aside className="hidden w-80 shrink-0 lg:block">
-            <div className="sticky top-24 max-h-[calc(100vh-120px)] overflow-y-auto rounded-xl bg-white p-6 shadow-card">
-              <FilterPanel />
+          <aside className={`hidden w-80 shrink-0 ${filterOpen ? "lg:block" : "lg:hidden"}`}>
+            <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-xl bg-white p-6 shadow-card [scrollbar-width:thin]">
+              <FilterPanel filters={filters} set={set} reset={reset} allTests={allTests} />
             </div>
           </aside>
 
           <div className="flex-1">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {labs.map((lab, i) => <LabCard key={lab._id} lab={lab} img={imgFor(lab.image, i)} />)}
-            </div>
+            {isLoading ? (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="h-80 animate-pulse rounded-xl bg-surface-container-low" />
+                ))}
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="rounded-2xl bg-white p-12 text-center shadow-card">
+                <span className="material-symbols-outlined text-[48px] text-on-surface-variant">search_off</span>
+                <p className="mt-2 text-body-md text-on-surface-variant">لا توجد مختبرات مطابقة للفلاتر — جرّب توسيع البحث.</p>
+                <button onClick={reset} className="mt-4 rounded-lg border border-primary px-5 py-2 text-label-md text-primary hover:bg-primary hover:text-white">مسح الفلاتر</button>
+              </div>
+            ) : (
+              <>
+                <div className="doctors-grid">
+                  {pageItems.map((lab, i) => <DesignLabCard key={lab._id} lab={lab} index={i} />)}
+                </div>
+                <Pagination page={safePage} pageCount={pageCount} onChange={setPage} />
+              </>
+            )}
 
-            {/* CTA */}
             <section className="relative mt-12 flex flex-col items-center justify-between gap-6 overflow-hidden rounded-xl bg-primary-container p-8 text-white md:flex-row">
               <div className="text-center md:text-right">
                 <h2 className="mb-2 text-headline-md text-white">هل تمتلك مختبراً طبياً؟</h2>
@@ -187,17 +330,23 @@ export default function LabsPage() {
       <div onClick={() => setDrawerOpen(false)} className={`fixed inset-0 z-[100] bg-black/50 transition-opacity duration-300 ${drawerOpen ? "opacity-100" : "pointer-events-none opacity-0"}`} />
       <aside className={`fixed right-0 top-0 z-[101] flex h-full w-[88%] max-w-sm flex-col overflow-y-auto bg-background shadow-2xl transition-transform duration-300 ${drawerOpen ? "translate-x-0" : "translate-x-full"}`}>
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-outline-variant bg-white p-4">
-          <h2 className="text-headline-md text-primary">الفلاتر والخريطة</h2>
+          <h2 className="text-headline-md text-primary">الفلاتر</h2>
           <button onClick={() => setDrawerOpen(false)} className="rounded-full p-2 text-on-surface-variant transition-colors hover:bg-surface-container-low"><span className="material-symbols-outlined">close</span></button>
         </div>
-        <div className="flex-grow p-margin-mobile"><FilterPanel /></div>
+        <div className="flex-grow p-margin-mobile"><FilterPanel filters={filters} set={set} reset={reset} allTests={allTests} /></div>
         <div className="sticky bottom-0 border-t border-outline-variant bg-white p-4">
-          <button onClick={() => setDrawerOpen(false)} className="w-full rounded-xl bg-primary-container py-3.5 font-bold text-white shadow-lg">عرض النتائج</button>
+          <button onClick={() => setDrawerOpen(false)} className="w-full rounded-xl bg-primary-container py-3.5 font-bold text-white shadow-lg">عرض النتائج ({filtered.length})</button>
         </div>
       </aside>
 
-      <MobileBottomNav />
-      <PublicFooter />
     </div>
+  );
+}
+
+export default function LabsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-transparent" />}>
+      <LabsInner />
+    </Suspense>
   );
 }

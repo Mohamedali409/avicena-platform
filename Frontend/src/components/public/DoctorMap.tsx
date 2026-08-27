@@ -12,7 +12,7 @@ const CITIES: Record<string, [number, number]> = {
   "الإسكندرية": [31.2001, 29.9187],
 };
 
-export function DoctorMap() {
+export function DoctorMap({ onCitySelect }: { onCitySelect?: (city: string) => void }) {
   const elRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
 
@@ -69,7 +69,12 @@ export function DoctorMap() {
         </button>
       </div>
       <select
-        onChange={(e) => { const c = CITIES[e.target.value]; if (c) flyTo(c); }}
+        onChange={(e) => {
+          const name = e.target.value;
+          const c = CITIES[name];
+          if (c) flyTo(c);
+          if (name) onCitySelect?.(name);
+        }}
         className="mt-4 w-full rounded-lg border-outline-variant bg-white px-4 py-2 text-label-md focus:border-primary focus:ring-primary"
       >
         <option value="">اختر مدينة (سريع)</option>

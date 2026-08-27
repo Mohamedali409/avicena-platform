@@ -3,9 +3,6 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { PublicHeader } from "@/components/public/PublicHeader";
-import { PublicFooter } from "@/components/public/PublicFooter";
-import { MobileBottomNav } from "@/components/public/MobileBottomNav";
 import { getDoctor } from "@/features/doctors/api";
 import { BookingWidget } from "@/features/booking/components/BookingWidget";
 import { mediaUrl } from "@/lib/media";
@@ -38,10 +35,9 @@ export default function DoctorDetailPage() {
     : "—";
 
   return (
-    <div className="min-h-screen bg-background text-on-surface">
-      <PublicHeader active="doctors" />
+    <div className="min-h-screen bg-transparent text-on-surface">
 
-      <main className="mx-auto max-w-container-max px-margin-mobile py-20 md:px-margin-desktop md:py-6">
+      <main className="mx-auto max-w-container-max px-margin-mobile pt-6 pb-16 md:px-margin-desktop md:py-6">
         {/* Breadcrumbs */}
         <nav className="flex items-center gap-2 py-6 text-label-md text-on-surface-variant">
           <Link href="/" className="hover:text-primary">الرئيسية</Link>
@@ -179,8 +175,6 @@ export default function DoctorDetailPage() {
         )}
       </main>
 
-      <MobileBottomNav active="specialties" />
-      <PublicFooter />
     </div>
   );
 }

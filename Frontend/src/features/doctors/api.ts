@@ -4,6 +4,8 @@ export interface Doctor {
   _id: string;
   doctorName: string;
   specialization: string;
+  specialtyKey?: string;
+  governorate?: string;
   degree?: string;
   expertise?: string;
   about?: string;
