@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { getReports } from "@/features/patient/api";
 import type { MedicalReport } from "@/features/patient/api";
+import { createFromReport } from "@/features/medication/api";
 
 const dateLabel = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString("ar-EG", { dateStyle: "medium" }) : "";
 
 function ReportCard({ r }: { r: MedicalReport }) {
+  const addToMeds = useMutation({ mutationFn: () => createFromReport(r._id) });
+
   const [open, setOpen] = useState(false);
   return (
     <li className="overflow-hidden rounded-xl bg-white shadow-card">
@@ -57,13 +60,25 @@ function ReportCard({ r }: { r: MedicalReport }) {
                   </li>
                 ))}
               </ul>
-              <Link
-                href={`/patient/pharmacies/report/${r._id}`}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-4 py-2 text-label-md text-white transition-all hover:opacity-90"
-              >
-                <span className="material-symbols-outlined text-[18px]">local_pharmacy</span>
-                صرف من الصيدلية
-              </Link>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/patient/pharmacies/report/${r._id}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-4 py-2 text-label-md text-white transition-all hover:opacity-90"
+                >
+                  <span className="material-symbols-outlined text-[18px]">local_pharmacy</span>
+                  صرف من الصيدلية
+                </Link>
+                <button
+                  onClick={() => addToMeds.mutate()}
+                  disabled={addToMeds.isPending || addToMeds.isSuccess}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant px-4 py-2 text-label-md text-primary transition-colors hover:bg-surface-container-low disabled:opacity-50"
+                >
+                  <span className="material-symbols-outlined text-[18px]">
+                    {addToMeds.isSuccess ? "check" : "medication"}
+                  </span>
+                  {addToMeds.isSuccess ? "تمت الإضافة لأدويتي" : "أضف لأدويتي"}
+                </button>
+              </div>
             </div>
           )}
 
