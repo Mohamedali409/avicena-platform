@@ -205,11 +205,10 @@ const bookAppointment = async (
 
 const listAppointment = async (userId, query = {}) => {
   const { page, limit, skip } = parsePagination(query);
-  const cacheKey = `user:${userId}:appointments:${page}:${limit}`;
 
-  const cached = await getCache(cacheKey);
-  if (cached) return cached;
-
+  // No caching here — appointments change on every booking/cancel, and a stale
+  // cache made a just-booked appointment invisible for up to CACHE_TTL. This
+  // list is small and per-user, so always read fresh.
   const [appointments, total] =
     await appointmentRepository.findAllAppointmentByUserIdPaginated(
       userId,
@@ -217,9 +216,7 @@ const listAppointment = async (userId, query = {}) => {
       limit,
     );
 
-  const result = paginatedResponse(appointments, total, page, limit);
-  await setCache(cacheKey, result, CACHE_TTL);
-  return result;
+  return paginatedResponse(appointments, total, page, limit);
 };
 
 const cancelAppointment = async (userId, appointmentId) => {

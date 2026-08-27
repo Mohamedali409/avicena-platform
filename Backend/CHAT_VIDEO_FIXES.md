@@ -482,3 +482,50 @@ required) وكان بيحفظ الحقل باسم غلط **`appointmentDate`** �
 **الحل:** قراءة `data.ai` و`data.answer`. (تعديل فرونت فقط — مفيش تغيير باك.)
 
 **الملف:** `Frontend/src/features/medical-ai/api.ts`.
+
+---
+
+## إضافة: تصنيف + بيانات الأطباء للصفحة الرئيسية (Landing)
+
+**السبب:** الصفحة الرئيسية وصفحة الأطباء محتاجة داتا حقيقية + فلاتر دقيقة (محافظة/تخصص).
+
+**التغييرات (باك اند):**
+- `doctor.model.js`: حقلين جديدين للفلترة الدقيقة — `specialtyKey` (سلَج ثابت مثل `cardiology`) و`governorate` (اسم المحافظة بالعربي). حقول `specialization`/`address.city` النصّية باقية للعرض.
+- `src/shared/taxonomy.js` (جديد): قائمة `GOVERNORATES` (8 محافظات) و`SPECIALTIES` (10 تخصصات: key/ar/icon) — مصدر ثابت مشترك، منسوخ مطابق في `Frontend/src/features/home/taxonomy.ts`.
+- `src/seed.doctors.js` (جديد): سييد **إضافي** لـ 40 دكتور. **لا يمسح أي داتا** (upsert بالإيميل، آمن للتكرار وآمن على DB فيه داتا حقيقية). الصور من `randomuser.me` (وشوش placeholder — مش أشخاص حقيقيين). يسيّط `isActive/isVerified = true` عشان يظهروا في القائمة العامة.
+- `package.json`: سكربت `npm run seed:doctors`.
+
+**التشغيل:** `npm run seed:doctors` (محليًا أو على Railway). مختلف عن `npm run seed` الرئيسي الذي **يمسح** كل الداتا.
+
+**تحديث:** التصنيف بقى **13 تخصص** (أضيف: الأنف والأذن والحنجرة `ent`، التغذية `nutrition`، الجراحة العامة `surgery`). السييد بقى **52 دكتور** (4 لكل تخصص) و**idempotent**: بيمسح أطباء الديمو القدام (`doc\d+@` و`doc.<key>\d+@`) الأول وبعدين `insertMany` نظيف — فآمن للتكرار ومبيكرّرش. الإيميلات بقت `doc0@avicena.com` … `doc51@avicena.com` / `Doctor@1234`.
+
+## إضافة: سييد المعامل + سكربت تشغيل موحّد
+
+- `src/seed.labs.js` (جديد): سييد **8 معامل** عبر المحافظات، لكل معمل قائمة تحاليل بأسعار + صور + شهادات. idempotent (بيمسح `lab\d+@avicena.com` القدام ثم insertMany). Login: `lab0@..lab7@avicena.com / Lab@1234`. سكربت: `npm run seed:labs`.
+- `src/seed.all.js` (جديد): يشغّل كل السييدات بالترتيب (base → doctors → labs → pharmacy) كل واحد في بروسيس مستقل، ويقف عند أي فشل. سكربت: `npm run seed:all`. ⚠️ `seed.js` الأساس بيعيد تهيئة (users/doctors/labs) الأول.
+
+---
+
+## إصلاح: الحجز مايظهرش في "مواعيدي" فورًا
+
+**المشكلة:** المريض يحجز، ولما يفتح "مواعيدي" مايلاقيش الحجز. السبب: `listAppointment` كان بيكاش القائمة (TTL = 120 ثانية)، ولو `invalidatePattern` فشل (Redis SCAN) الحجز الجديد يختفي لحد ما الكاش يخلص.
+
+**الحل:**
+- شِلت الكاش من `listAppointment` (patient.service.js) — القائمة صغيرة وبتتغير كل حجز/إلغاء، فترجع محدّثة دايمًا.
+- الفرونت: `BookingWidget` بقى يعمل `invalidateQueries(["appointments"])` بعد الحجز.
+
+**ملاحظة:** مفيش تأكيد دكتور مطلوب للموعد نفسه — بيظهر "قادم" على طول. تأكيد الدكتور موجود بس لفتح الشات/الاستشارة (request → approve).
+
+---
+
+## توحيد السييد + موافقة الأبليكيشن type-aware
+
+**السييد (منع تكرار مشكلة "5 دكاترة بس"):**
+- `npm run seed` بقى = **كل الداتا** (يشغّل `seed.all.js`: base → 52 دكتور → 16 معمل → 12 صيدلية → كتالوج). أمر واحد.
+- `seed.js` الأساسي بقى **أدمن + مرضى بس** (بيعمل reset للمجموعات)، وشِلت منه الدكاترة/المعامل القدام (كانوا 5 غير متسقين) — مصدر واحد للداتا في `seed.doctors.js`/`seed.labs.js`.
+- `npm run seed:base` = الأساس بس.
+- الدكاترة مرتبطين بالمحافظة صح (`governorate = GOVERNORATES[i%8]` + `address.city`).
+
+**الأبليكيشن (`application.service.js`):**
+- أضفت `type` (doctor/lab/pharmacy) لموديل الأبليكيشن، و`submitApplication` بقى يحفظه ويفكّ الـ address لو JSON string.
+- **`approveApplication` بقى type-aware:** الموافقة بتنشئ الحساب الصح — `createDoctor` / `createLabeAccount` / `createPharmacy` حسب `type`، وبتبعت بيانات الدخول بالإيميل. (الطبيب بياخد قيم افتراضية للحقول الإكلينيكية ويكمّل بروفايله بعد الدخول.)
