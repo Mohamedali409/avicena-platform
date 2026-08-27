@@ -1,27 +1,53 @@
-import Link from "next/link";
+"use client";
 
-// Mobile bottom navigation for public pages.
-export function MobileBottomNav({ active }: { active?: "home" | "appointments" | "specialties" | "account" }) {
-  const item = (key: string, icon: string, label: string, href: string, highlight?: boolean) => (
-    <Link
-      href={href}
-      className={
-        highlight
-          ? "flex flex-col items-center justify-center rounded-full bg-primary-container px-4 py-1 text-on-primary-container"
-          : `flex flex-col items-center justify-center p-2 ${active === key ? "text-primary" : "text-on-secondary-container"}`
-      }
-    >
-      <span className="material-symbols-outlined">{icon}</span>
-      <span className="text-label-md">{label}</span>
-    </Link>
-  );
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+// Mobile bottom navigation — themed to the new design (cream + teal), shown on
+// every public page + home. Active item derived from the current path.
+const ITEMS = [
+  { seg: "/", icon: "home", label: "الرئيسية", href: "/" },
+  { seg: "/doctors", icon: "stethoscope", label: "الأطباء", href: "/doctors" },
+  { seg: "/specialties", icon: "medical_services", label: "التخصصات", href: "/specialties" },
+  { seg: "/pharmacies", icon: "local_pharmacy", label: "الصيدليات", href: "/pharmacies" },
+  { seg: "/login", icon: "person", label: "حسابي", href: "/login" },
+];
+
+export function MobileBottomNav() {
+  const pathname = usePathname() || "/";
+  const seg = pathname === "/" ? "/" : "/" + pathname.split("/")[1];
 
   return (
-    <nav className="fixed bottom-0 z-50 flex h-20 w-full items-center justify-around rounded-t-xl border-t border-outline-variant bg-surface-container-lowest shadow-[0_-4px_20px_rgba(0,0,0,0.04)] md:hidden">
-      {item("home", "home", "الرئيسية", "/")}
-      {item("appointments", "calendar_today", "مواعيدي", "/login")}
-      {item("specialties", "medical_services", "التخصصات", "/doctors", true)}
-      {item("account", "person", "حسابي", "/login")}
+    <nav
+      className="fixed bottom-0 left-0 right-0 z-[60] flex h-[68px] items-stretch justify-around border-t border-[#E7E0D3] bg-[#FBF8F1]/95 px-1 shadow-[0_-4px_20px_rgba(10,46,47,0.06)] backdrop-blur md:hidden"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      {ITEMS.map((it) => {
+        const active = it.seg === seg;
+        return (
+          <Link
+            key={it.seg}
+            href={it.href}
+            className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+              active ? "text-[#146B69]" : "text-[#6B7B79]"
+            }`}
+          >
+            <span
+              className={`flex h-8 w-11 items-center justify-center rounded-full transition-colors ${
+                active ? "bg-[#146B69] text-white" : "bg-transparent"
+              }`}
+            >
+              <span
+                className="material-symbols-outlined text-[22px]"
+                style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
+              >
+                {it.icon}
+              </span>
+            </span>
+            {it.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
