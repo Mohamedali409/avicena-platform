@@ -20,22 +20,32 @@ interface UseChatResult {
   loadingHistory: boolean;
   error: string | null;
   peerTyping: boolean;
-  sendMessage: (text: string) => void;
+  sendMessage: (text: string, replyTo?: ChatMessage["replyTo"]) => void;
   sendVoice: (audioUrl: string, duration: number) => void;
+  sendImage: (imageUrl: string) => void;
+  deleteMessage: (messageId: string) => void;
   notifyTyping: () => void;
+  loadMore: () => void;
+  hasMore: boolean;
+  loadingMore: boolean;
 }
 
 let tempSeq = 0;
 
+const PAGE_SIZE = 30;
+
 export function useChat({ roomId, receiverId, selfId }: UseChatArgs): UseChatResult {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [peerTyping, setPeerTyping] = useState(false);
 
   const typingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const peerTypingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTypingRef = useRef(false);
+  const pageRef = useRef(1);
 
   // Load history + join/leave the room, and wire socket listeners.
   useEffect(() => {
@@ -45,9 +55,14 @@ export function useChat({ roomId, receiverId, selfId }: UseChatArgs): UseChatRes
 
     setLoadingHistory(true);
     setError(null);
-    getRoomMessages(roomId)
+    pageRef.current = 1;
+    setHasMore(false);
+    getRoomMessages(roomId, 1, PAGE_SIZE)
       .then((history) => {
-        if (!cancelled) setMessages(history);
+        if (!cancelled) {
+          setMessages(history);
+          setHasMore(history.length >= PAGE_SIZE);
+        }
       })
       .catch(() => {
         if (!cancelled) setError("تعذّر تحميل الرسائل");
@@ -107,6 +122,17 @@ export function useChat({ roomId, receiverId, selfId }: UseChatArgs): UseChatRes
       );
     };
 
+    const onDeleted = (p: { roomId: string; messageId: string }) => {
+      if (p.roomId !== roomId) return;
+      setMessages((prev) =>
+        prev.map((m) =>
+          m._id === p.messageId
+            ? { ...m, isDeleted: true, message: "", audioUrl: undefined, imageUrl: undefined }
+            : m,
+        ),
+      );
+    };
+
     const onError = (p: { message: string }) => setError(p.message);
 
     socket.on(SOCKET_EVENTS.chatMessage, onIncoming);
@@ -114,6 +140,7 @@ export function useChat({ roomId, receiverId, selfId }: UseChatArgs): UseChatRes
     socket.on(SOCKET_EVENTS.chatTyping, onTyping);
     socket.on(SOCKET_EVENTS.chatStopTyping, onStopTyping);
     socket.on(SOCKET_EVENTS.chatRead, onRead);
+    socket.on(SOCKET_EVENTS.chatDeleted, onDeleted);
     socket.on(SOCKET_EVENTS.chatError, onError);
 
     return () => {
@@ -124,6 +151,7 @@ export function useChat({ roomId, receiverId, selfId }: UseChatArgs): UseChatRes
       socket.off(SOCKET_EVENTS.chatTyping, onTyping);
       socket.off(SOCKET_EVENTS.chatStopTyping, onStopTyping);
       socket.off(SOCKET_EVENTS.chatRead, onRead);
+      socket.off(SOCKET_EVENTS.chatDeleted, onDeleted);
       socket.off(SOCKET_EVENTS.chatError, onError);
       if (typingTimeout.current) clearTimeout(typingTimeout.current);
       if (peerTypingTimeout.current) clearTimeout(peerTypingTimeout.current);
@@ -131,7 +159,7 @@ export function useChat({ roomId, receiverId, selfId }: UseChatArgs): UseChatRes
   }, [roomId, selfId]);
 
   const sendMessage = useCallback(
-    (text: string) => {
+    (text: string, replyTo?: ChatMessage["replyTo"]) => {
       const trimmed = text.trim();
       if (!trimmed || !roomId || !selfId) return;
       const socket = getSocket();
@@ -144,6 +172,7 @@ export function useChat({ roomId, receiverId, selfId }: UseChatArgs): UseChatRes
         senderType: "user",
         message: trimmed,
         isRead: false,
+        replyTo,
         createdAt: new Date().toISOString(),
         pending: true,
       };
@@ -153,6 +182,7 @@ export function useChat({ roomId, receiverId, selfId }: UseChatArgs): UseChatRes
         roomId,
         receiverId,
         message: trimmed,
+        replyTo,
       });
 
       // stop the typing indicator once a message is sent
@@ -196,6 +226,73 @@ export function useChat({ roomId, receiverId, selfId }: UseChatArgs): UseChatRes
     [roomId, receiverId, selfId],
   );
 
+  const sendImage = useCallback(
+    (imageUrl: string) => {
+      if (!roomId || !selfId || !imageUrl) return;
+      const socket = getSocket();
+
+      const optimistic: ChatMessage = {
+        _id: `tmp-${++tempSeq}`,
+        roomId,
+        senderId: selfId,
+        senderType: "user",
+        message: "",
+        type: "image",
+        imageUrl,
+        isRead: false,
+        createdAt: new Date().toISOString(),
+        pending: true,
+      };
+      setMessages((prev) => [...prev, optimistic]);
+
+      socket.emit(SOCKET_EVENTS.chatMessage, {
+        roomId,
+        receiverId,
+        type: "image",
+        imageUrl,
+      });
+    },
+    [roomId, receiverId, selfId],
+  );
+
+  // Load an older page and PREPEND it (dedup by _id in case skip-pagination
+  // shifted when new messages arrived). hasMore false when a short page returns.
+  const loadMore = useCallback(async () => {
+    if (!roomId || loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    const next = pageRef.current + 1;
+    try {
+      const older = await getRoomMessages(roomId, next, PAGE_SIZE);
+      pageRef.current = next;
+      setHasMore(older.length >= PAGE_SIZE);
+      setMessages((prev) => {
+        const seen = new Set(prev.map((m) => m._id));
+        const fresh = older.filter((m) => !seen.has(m._id));
+        return [...fresh, ...prev];
+      });
+    } catch {
+      /* ignore — keep current messages */
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [roomId, loadingMore, hasMore]);
+
+  const deleteMessage = useCallback(
+    (messageId: string) => {
+      if (!roomId || !messageId) return;
+      // optimistic: mark deleted now; the server confirms to the whole room
+      setMessages((prev) =>
+        prev.map((m) =>
+          m._id === messageId
+            ? { ...m, isDeleted: true, message: "", audioUrl: undefined, imageUrl: undefined }
+            : m,
+        ),
+      );
+      getSocket().emit(SOCKET_EVENTS.chatDelete, { roomId, messageId });
+    },
+    [roomId],
+  );
+
   // Debounced typing: emit "typing" on keystrokes, "stopTyping" after a pause.
   const notifyTyping = useCallback(() => {
     if (!roomId) return;
@@ -219,6 +316,11 @@ export function useChat({ roomId, receiverId, selfId }: UseChatArgs): UseChatRes
     peerTyping,
     sendMessage,
     sendVoice,
+    sendImage,
+    deleteMessage,
     notifyTyping,
+    loadMore,
+    hasMore,
+    loadingMore,
   };
 }

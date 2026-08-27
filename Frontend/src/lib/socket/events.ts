@@ -17,6 +17,8 @@ export const SOCKET_EVENTS = {
   chatTyping: "chat:typing", // both { roomId, senderId? }
   chatStopTyping: "chat:stopTyping", // both { roomId, senderId? }
   chatRead: "chat:read", // C→S {roomId} / S→C {roomId, readerId}
+  chatDelete: "chat:delete", // C→S { roomId, messageId }
+  chatDeleted: "chat:deleted", // S→C { roomId, messageId }
   chatError: "chat:error", // S→C { message }
 
   // ── Video (WebRTC signaling) ──────────────────────────

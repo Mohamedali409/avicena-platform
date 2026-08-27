@@ -7,11 +7,20 @@ export interface ChatMessage {
   senderType: ParticipantType;
   message: string;
   isRead: boolean;
+  isDeleted?: boolean;
+  // snapshot of the message this one replies to (denormalized)
+  replyTo?: {
+    _id: string;
+    senderType?: ParticipantType;
+    type?: "text" | "audio" | "image";
+    message?: string;
+  };
   createdAt: string;
   updatedAt?: string;
-  // "text" (default) or "audio" (voice note)
-  type?: "text" | "audio";
+  // "text" (default), "audio" (voice note), or "image"
+  type?: "text" | "audio" | "image";
   audioUrl?: string; // relative path served from the API's /uploads
+  imageUrl?: string; // relative path served from the API's /uploads
   duration?: number; // voice-note length in seconds
   // client-only: set on optimistic messages before the server echo arrives
   pending?: boolean;

@@ -8,6 +8,7 @@ const NAV = [
   { href: "/patient/appointments", label: "مواعيدي", icon: "calendar_month" },
   { href: "/patient/consultations", label: "الاستشارات", icon: "clinical_notes" },
   { href: "/patient/reports", label: "تقاريري", icon: "description" },
+  { href: "/patient/medications", label: "أدويتي", icon: "medication" },
   { href: "/patient/pharmacies", label: "الصيدليات", icon: "local_pharmacy" },
   { href: "/patient/orders", label: "طلباتي", icon: "shopping_bag" },
   { href: "/patient/lab-orders", label: "التحاليل", icon: "biotech" },

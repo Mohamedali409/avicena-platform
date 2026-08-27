@@ -11,6 +11,7 @@ import {
 } from "@/features/chat/api";
 import { getDoctorAppointments } from "@/features/doctor/api";
 import { CallHistory } from "@/features/video/components/CallHistory";
+import { PresenceDot } from "@/features/chat/PresenceDot";
 import { useAuth } from "@/store/auth.store";
 
 const timeLabel = (iso?: string) =>
@@ -135,8 +136,9 @@ export default function DoctorChatListPage() {
                 href={`/doctor/chat/${c.roomId}?name=${encodeURIComponent(name)}`}
                 className="flex items-center gap-3 rounded-xl bg-white p-4 shadow-card transition-all hover:shadow-card-hover"
               >
-                <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-surface-container-low text-primary">
+                <div className="relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-surface-container-low text-primary">
                   <span className="material-symbols-outlined">person</span>
+                  <PresenceDot userId={other} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
