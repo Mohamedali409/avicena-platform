@@ -19,7 +19,7 @@ const FIELDS: { key: keyof ProfileInput; label: string; type?: string }[] = [
 export default function PatientProfilePage() {
   const qc = useQueryClient();
   const patchUser = useAuth((s) => s.patchUser);
-  const { data: profile, isLoading } = useQuery({
+  const { data: profile, isLoading, isError, refetch } = useQuery({
     queryKey: ["profile"],
     queryFn: getProfile,
   });
@@ -61,11 +61,28 @@ export default function PatientProfilePage() {
     "w-full rounded-xl border border-outline-variant bg-white px-4 py-2.5 text-body-md text-on-surface outline-none focus:border-primary";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="space-y-6">
       <h1 className="text-headline-md text-on-surface">الملف الشخصي</h1>
 
       {isLoading && (
         <p className="text-caption text-on-surface-variant">جارٍ التحميل…</p>
+      )}
+
+      {isError && (
+        <div className="rounded-xl bg-white p-6 text-center shadow-card">
+          <span className="material-symbols-outlined text-[40px] text-error">error</span>
+          <p className="mt-2 text-body-md text-on-surface-variant">
+            تعذّر تحميل بياناتك. قد تكون جلستك انتهت — جرّب إعادة التحميل أو تسجيل الدخول من جديد.
+          </p>
+          <div className="mt-4 flex items-center justify-center gap-2">
+            <button onClick={() => refetch()} className="rounded-lg border border-primary px-5 py-2 text-label-md text-primary hover:bg-primary hover:text-white">
+              إعادة المحاولة
+            </button>
+            <a href="/login" className="rounded-lg bg-primary-container px-5 py-2 text-label-md text-white">
+              تسجيل الدخول
+            </a>
+          </div>
+        </div>
       )}
 
       {profile && (

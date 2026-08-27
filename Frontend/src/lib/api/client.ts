@@ -43,7 +43,7 @@ api.interceptors.response.use(
       original._retry = true;
       try {
         refreshing ??= axios
-          .post(`${baseURL}/api/auth/refresh`, {}, { withCredentials: true })
+          .post(`${baseURL}/api/auth/refresh`, {}, { withCredentials: true, timeout: 15000 })
           .then(() => undefined)
           .finally(() => {
             refreshing = null;
