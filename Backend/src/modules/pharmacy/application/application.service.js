@@ -3,6 +3,8 @@ import { APPLICATION_STATUS } from "./application.constants.js";
 import * as pharmacyApplicationRepository from "./application.repository.js";
 import validator from "validator";
 import * as pharmacyRepository from "../pharmacy/pharmacy.repository.js";
+import * as doctorRepository from "../../doctors/doctor.repository.js";
+import * as labRepository from "../../labs/labs.repository.js";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { sendPharmacyCredentialsEmail } from "../../../infrastructure/mail/mail.service.js";
@@ -13,6 +15,7 @@ const generatePassword = () => {
 
 const submitApplication = async (data) => {
   const {
+    type = "pharmacy",
     pharmacyName,
     ownerName,
     email,
@@ -22,6 +25,16 @@ const submitApplication = async (data) => {
     description,
     documents,
   } = data;
+
+  // address may arrive as a JSON string from the multipart form.
+  let addr = address;
+  if (typeof addr === "string") {
+    try {
+      addr = JSON.parse(addr);
+    } catch {
+      addr = { line1: address, city: "" };
+    }
+  }
 
   // Required fields
   if (
@@ -57,11 +70,12 @@ const submitApplication = async (data) => {
 
   // Create application
   const application = await pharmacyApplicationRepository.createApplication({
+    type,
     pharmacyName,
     ownerName,
     email,
     phone,
-    address,
+    address: addr,
     licenseNumber,
     description,
     documents,
@@ -104,47 +118,72 @@ const approveApplication = async (applicationId, adminId) => {
   // Hash password
   const hashedPassword = await bcrypt.hash(generatedPassword, 10);
 
-  // Create Pharmacy Account
-
-  const pharmacy = await pharmacyRepository.createPharmacy({
-    pharmacyName: application.pharmacyName,
-
-    ownerName: application.ownerName,
-
+  // Create the account matching the application TYPE (doctor / lab / pharmacy).
+  const type = application.type || "pharmacy";
+  const common = {
     email: application.email,
-
     password: hashedPassword,
-
     phone: application.phone,
-
     address: application.address,
+    isVerified: true,
+    isActive: true,
+  };
 
-    licenseNumber: application.licenseNumber,
-
-    description: application.description,
-  });
+  let account;
+  if (type === "doctor") {
+    // The join form doesn't collect clinical details — seed sensible defaults;
+    // the doctor completes their profile after first login.
+    account = await doctorRepository.createDoctor({
+      ...common,
+      doctorName: application.pharmacyName,
+      specialization: application.description
+        ? application.description.slice(0, 60)
+        : "طب عام",
+      degree: "غير محدد",
+      expertise: "غير محدد",
+      about: application.description || application.pharmacyName,
+      fees: 100,
+      consultation_fees: 100,
+      date: Date.now(),
+      start_booked: { from: 9, to: 17, booking_period: 30 },
+    });
+  } else if (type === "lab") {
+    account = await labRepository.createLabeAccount({
+      ...common,
+      name: application.pharmacyName,
+      certifications: application.licenseNumber ? [application.licenseNumber] : [],
+      tests: [],
+    });
+  } else {
+    account = await pharmacyRepository.createPharmacy({
+      ...common,
+      pharmacyName: application.pharmacyName,
+      ownerName: application.ownerName,
+      licenseNumber: application.licenseNumber,
+      description: application.description,
+    });
+  }
 
   // Update Application
-
   application.status = "approved";
   application.reviewedBy = adminId;
   application.reviewedAt = new Date();
-
   await application.save();
 
-  pharmacy.password = undefined;
   await sendPharmacyCredentialsEmail(
-    pharmacy.email,
-    pharmacy.ownerName,
+    application.email,
+    application.ownerName,
     generatedPassword,
   );
+
   return {
     application,
-    pharmacy: {
-      _id: pharmacy._id,
-      pharmacyName: pharmacy.pharmacyName,
-      email: pharmacy.email,
-      phone: pharmacy.phone,
+    account: {
+      _id: account._id,
+      type,
+      name: application.pharmacyName,
+      email: application.email,
+      phone: application.phone,
     },
   };
 };
