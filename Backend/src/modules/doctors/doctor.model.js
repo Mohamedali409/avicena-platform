@@ -52,6 +52,11 @@ const doctorSchema = new mongoose.Schema(
       type: String,
       required: [true, "Specialization is required"],
     },
+    // Structured filter keys (added for the landing-page filters). specialtyKey is a
+    // stable slug ("cardiology"), governorate is the Arabic name ("القاهرة"). Free-text
+    // specialization/address.city stay for display/back-compat.
+    specialtyKey: { type: String, default: "", index: true },
+    governorate: { type: String, default: "", index: true },
     degree: { type: String, required: [true, "Doctor degree is required"] },
     expertise: {
       type: String,

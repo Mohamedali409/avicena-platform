@@ -6,8 +6,13 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon -L server.js",
-    "seed": "node src/seed.js",
-    "seed:pharmacy": "node src/seed.pharmacy.js"
+    "seed": "node src/seed.all.js",
+    "seed:base": "node src/seed.js",
+    "seed:doctors": "node src/seed.doctors.js",
+    "seed:labs": "node src/seed.labs.js",
+    "seed:pharmacy": "node src/seed.pharmacy.js",
+    "seed:pharmacies": "node src/seed.pharmacies.js",
+    "seed:all": "node src/seed.all.js"
   },
   "author": "Mohamed ali",
   "license": "ISC",
