@@ -64,6 +64,11 @@ export interface ReportTreatment {
   duration?: string;
 }
 
+export interface ReportLabTest {
+  name: string;
+  note?: string;
+}
+
 export interface MedicalReport {
   _id: string;
   docData?: { doctorName?: string; specialization?: string };
@@ -71,6 +76,7 @@ export interface MedicalReport {
   examination: string;
   diagnosis: string;
   treatment?: ReportTreatment[];
+  labTests?: ReportLabTest[];
   notes?: string;
   nextVisit?: string;
   createdAt: string;
@@ -80,6 +86,16 @@ export interface MedicalReport {
 export const getReports = async (): Promise<MedicalReport[]> => {
   const { data } = await api.get("/api/user/reports");
   return (data.reports ?? data.data ?? []) as MedicalReport[];
+};
+
+// GET /api/report/:id → { report }
+export const getReport = async (id: string): Promise<MedicalReport | null> => {
+  try {
+    const { data } = await api.get(`/api/report/${id}`);
+    return (data.report ?? data.data ?? null) as MedicalReport | null;
+  } catch {
+    return null;
+  }
 };
 
 export interface Consultation {

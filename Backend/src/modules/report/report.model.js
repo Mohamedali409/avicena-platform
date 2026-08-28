@@ -44,6 +44,13 @@ const reportSchema = new mongoose.Schema(
         duration: { type: String },
       },
     ],
+    // Lab tests the doctor requested (patient can order them from a lab).
+    labTests: [
+      {
+        name: { type: String, required: true },
+        note: { type: String, default: "" },
+      },
+    ],
     notes: { type: String },
     nextVisit: { type: Date },
   },

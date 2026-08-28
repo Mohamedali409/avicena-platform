@@ -29,7 +29,8 @@ function ReportCard({ r }: { r: MedicalReport }) {
               {r.diagnosis || "تقرير طبي"}
             </p>
             <p className="text-caption text-on-surface-variant">
-              د. {r.docData?.doctorName ?? "طبيب"} — {dateLabel(r.createdAt)}
+              {r.docData?.doctorName ?? "طبيب"}
+              {r.docData?.specialization ? ` · ${r.docData.specialization}` : ""} — {dateLabel(r.createdAt)}
             </p>
           </div>
         </div>
@@ -79,6 +80,30 @@ function ReportCard({ r }: { r: MedicalReport }) {
                   {addToMeds.isSuccess ? "تمت الإضافة لأدويتي" : "أضف لأدويتي"}
                 </button>
               </div>
+            </div>
+          )}
+
+          {r.labTests && r.labTests.length > 0 && (
+            <div>
+              <p className="mb-2 flex items-center gap-1.5 text-label-md text-on-surface-variant">
+                <span className="material-symbols-outlined text-[18px] text-primary">biotech</span>
+                التحاليل المطلوبة
+              </p>
+              <ul className="space-y-2">
+                {r.labTests.map((t, i) => (
+                  <li key={i} className="flex items-center justify-between rounded-lg bg-surface-container-low p-3">
+                    <span className="text-on-surface">{t.name}</span>
+                    {t.note && <span className="text-caption text-on-surface-variant">{t.note}</span>}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href={`/patient/lab-orders/new?report=${r._id}`}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-4 py-2 text-label-md text-white transition-all hover:opacity-90"
+              >
+                <span className="material-symbols-outlined text-[18px]">biotech</span>
+                اطلب التحاليل من معمل
+              </Link>
             </div>
           )}
 
