@@ -65,4 +65,24 @@ const stopSchedule = async (userId, id) => {
   return schedule;
 };
 
-export { createSchedule, createFromReport, listSchedules, stopSchedule };
+const logDose = async (userId, id, body) => {
+  const { date, medName, time } = body || {};
+  if (!date || !medName || !time)
+    throw new ApiError("بيانات الجرعة ناقصة", 400);
+  const schedule = await medicationRepository.logDose(id, userId, {
+    date,
+    medName,
+    time,
+    taken: body.taken !== false,
+  });
+  if (!schedule) throw new ApiError("الجدول غير موجود", 404);
+  return schedule;
+};
+
+export {
+  createSchedule,
+  createFromReport,
+  listSchedules,
+  stopSchedule,
+  logDose,
+};

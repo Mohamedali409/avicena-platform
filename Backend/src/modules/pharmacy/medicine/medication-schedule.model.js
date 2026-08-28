@@ -25,6 +25,16 @@ const scheduleSchema = new mongoose.Schema(
       default: null,
     },
     medications: [medicationSchema],
+    // Adherence log: one entry per (day, medicine, dose-time) the patient acts on.
+    intake: [
+      {
+        date: { type: String, required: true }, // YYYY-MM-DD
+        medName: { type: String, required: true },
+        time: { type: String, required: true }, // HH:MM
+        taken: { type: Boolean, default: true },
+        at: { type: Date, default: Date.now },
+      },
+    ],
     channels: {
       inApp: { type: Boolean, default: true },
       email: { type: Boolean, default: true },

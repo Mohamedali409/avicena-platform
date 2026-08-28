@@ -6,6 +6,7 @@ import {
   getMedications,
   createMedications,
   stopMedication,
+  logDose,
   type MedicationSchedule,
 } from "@/features/medication/api";
 
@@ -49,6 +50,11 @@ export default function PatientMedicationsPage() {
   });
 
   const stop = useMutation({ mutationFn: stopMedication, onSuccess: invalidate });
+  const dose = useMutation({
+    mutationFn: (v: { scheduleId: string; name: string; time: string; taken: boolean }) =>
+      logDose(v.scheduleId, v.name, v.time, v.taken),
+    onSuccess: invalidate,
+  });
 
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
   const active = meds.filter((m) => m.active);
@@ -111,7 +117,13 @@ export default function PatientMedicationsPage() {
         <section className="space-y-2">
           <h2 className="text-label-md text-on-surface-variant">الأدوية النشطة</h2>
           {active.map((m) => (
-            <MedCard key={m._id} m={m} onStop={() => stop.mutate(m._id)} stopping={stop.isPending} />
+            <MedCard
+              key={m._id}
+              m={m}
+              onStop={() => stop.mutate(m.scheduleId)}
+              stopping={stop.isPending}
+              onDose={(time, taken) => dose.mutate({ scheduleId: m.scheduleId, name: m.name, time, taken })}
+            />
           ))}
         </section>
       )}
@@ -132,35 +144,69 @@ function MedCard({
   m,
   onStop,
   stopping,
+  onDose,
 }: {
   m: MedicationSchedule;
   onStop?: () => void;
   stopping?: boolean;
+  onDose?: (time: string, taken: boolean) => void;
 }) {
+  const times = m.times ?? [];
+  const takenSet = new Set(m.takenToday ?? []);
+  const takenCount = times.filter((t) => takenSet.has(t)).length;
+
   return (
-    <div className={`flex items-center justify-between gap-4 rounded-xl bg-white p-4 shadow-card ${m.active ? "" : "opacity-70"}`}>
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-container-low text-primary">
-          <span className="material-symbols-outlined">medication</span>
+    <div className={`rounded-xl bg-white p-4 shadow-card ${m.active ? "" : "opacity-70"}`}>
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-container-low text-primary">
+            <span className="material-symbols-outlined">medication</span>
+          </div>
+          <div>
+            <p className="text-label-md text-on-surface">
+              {m.name} {m.dosage ? `· ${m.dosage}` : ""}
+            </p>
+            <p className="flex items-center gap-1 text-caption text-on-surface-variant">
+              <span className="material-symbols-outlined text-[14px]">schedule</span>
+              {times.join(" · ") || "—"} · {m.days} يوم
+            </p>
+          </div>
         </div>
-        <div>
-          <p className="text-label-md text-on-surface">
-            {m.name} {m.dosage ? `· ${m.dosage}` : ""}
-          </p>
-          <p className="flex items-center gap-1 text-caption text-on-surface-variant">
-            <span className="material-symbols-outlined text-[14px]">schedule</span>
-            {(m.times ?? []).join(" · ") || "—"} · {m.days} يوم
-          </p>
-        </div>
+        {m.active && onStop && (
+          <button
+            onClick={onStop}
+            disabled={stopping}
+            className="rounded-lg border border-outline-variant px-3 py-1.5 text-caption text-error transition-colors hover:bg-error-container disabled:opacity-40"
+          >
+            إيقاف
+          </button>
+        )}
       </div>
-      {m.active && onStop && (
-        <button
-          onClick={onStop}
-          disabled={stopping}
-          className="rounded-lg border border-outline-variant px-3 py-1.5 text-caption text-error transition-colors hover:bg-error-container disabled:opacity-40"
-        >
-          إيقاف
-        </button>
+
+      {/* Today's doses — tap to mark taken */}
+      {m.active && onDose && times.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-outline-variant/40 pt-3">
+          <span className="text-caption text-on-surface-variant">
+            جرعات اليوم <strong className="text-on-surface">{takenCount}/{times.length}</strong>
+          </span>
+          {times.map((t) => {
+            const taken = takenSet.has(t);
+            return (
+              <button
+                key={t}
+                onClick={() => onDose(t, !taken)}
+                className={`flex items-center gap-1 rounded-full px-3 py-1 text-caption transition-colors ${
+                  taken
+                    ? "bg-primary text-white"
+                    : "border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary"
+                }`}
+              >
+                <span className="material-symbols-outlined text-[15px]">{taken ? "check_circle" : "radio_button_unchecked"}</span>
+                {t}
+              </button>
+            );
+          })}
+        </div>
       )}
     </div>
   );
