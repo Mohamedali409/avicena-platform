@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { DesignAccountMenu } from "./DesignAccountMenu";
 import { DesignHeaderSearch } from "./DesignHeaderSearch";
+import { CartButton } from "@/features/pharmacy/CartButton";
 import "./home-design.css";
 
 // Shared site header in the adopted design. Sticky, RTL, real page routes,
@@ -96,6 +97,7 @@ export function DesignHeader() {
             <div className="nav-actions nav-actions-icons">
               <LangButton />
               <DesignHeaderSearch />
+              <CartButton />
               <DesignAccountMenu />
             </div>
 
