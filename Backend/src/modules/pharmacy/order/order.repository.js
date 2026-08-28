@@ -7,7 +7,7 @@ const findById = (id) =>
 
 const findByUser = (userId, { limit = 20, skip = 0 } = {}) =>
   Order.find({ userId })
-    .populate("pharmacyId", "name image phone address")
+    .populate("pharmacyId", "pharmacyName image phone address workingHours delivery")
     .sort({ createdAt: -1 })
     .limit(limit)
     .skip(skip);
