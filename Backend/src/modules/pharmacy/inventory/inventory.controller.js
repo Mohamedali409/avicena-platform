@@ -50,6 +50,35 @@ const listImportBatches = catchAsync(async (req, res) => {
   successResponse(res, "سجل عمليات الاستيراد", { batches });
 });
 
+// ── Public: product catalog with availability ─────────────
+const getCatalog = catchAsync(async (req, res) => {
+  const { limit, skip, page } = parsePagination(req.query);
+  const { q, category, governorate, pharmacyId, rx } = req.query;
+  const data = await inventoryService.getCatalog({
+    q,
+    category,
+    governorate,
+    pharmacyId,
+    rx: rx === "true" ? true : rx === "false" ? false : undefined,
+    limit,
+    skip,
+  });
+  successResponse(res, "كتالوج المنتجات", { ...data, page, limit });
+});
+
+const getCatalogFilters = catchAsync(async (req, res) => {
+  const data = await inventoryService.getCatalogFilters();
+  successResponse(res, "فلاتر الكتالوج", data);
+});
+
+const getProductOffers = catchAsync(async (req, res) => {
+  const data = await inventoryService.getProductWithOffers(
+    req.params.productId,
+    { governorate: req.query.governorate },
+  );
+  successResponse(res, "تفاصيل المنتج", data);
+});
+
 // ── Patient: prescription search ──────────────────────────
 const searchByMedicine = catchAsync(async (req, res) => {
   const result = await inventoryService.findPharmaciesForMedicine(
@@ -66,6 +95,9 @@ const searchByReport = catchAsync(async (req, res) => {
 });
 
 export {
+  getCatalog,
+  getCatalogFilters,
+  getProductOffers,
   listInventory,
   addOrUpdateItem,
   removeItem,

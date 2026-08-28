@@ -85,9 +85,9 @@ export function DesignPharmacyCard({ pharmacy: p, index = 0 }: { pharmacy: Pharm
           <span className="slot-time"><i className="fa-solid fa-circle-check"></i> {p.isVerified ? "موثّقة ومعتمدة" : "متاحة"}</span>
         </div>
         <div className="doc-card-actions">
-          <Link href="/login?role=patient" className="btn-book-doc" style={{ flex: 1 }}>
+          <Link href={`/pharmacies/${p._id}`} className="btn-book-doc" style={{ flex: 1 }}>
             <i className="fa-solid fa-prescription-bottle-medical"></i>
-            <span>اطلب الآن</span>
+            <span>تصفّح المنتجات واطلب</span>
           </Link>
         </div>
       </div>

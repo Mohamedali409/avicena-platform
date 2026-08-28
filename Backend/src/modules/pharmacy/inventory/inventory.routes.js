@@ -6,6 +6,11 @@ import excelUpload from "../../../shared/middleware/excel.multer.js";
 
 const router = Router();
 
+// ── Public: browse product catalog with availability ──────
+router.get("/catalog", inventoryController.getCatalog);
+router.get("/catalog/filters", inventoryController.getCatalogFilters);
+router.get("/product/:productId", inventoryController.getProductOffers);
+
 // ── Patient: prescription search (who has the medicine / alternatives) ──
 router.get("/search", authGuard, inventoryController.searchByMedicine);
 router.get("/report/:reportId", authGuard, inventoryController.searchByReport);

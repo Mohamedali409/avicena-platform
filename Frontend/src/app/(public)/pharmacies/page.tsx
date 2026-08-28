@@ -133,10 +133,16 @@ function PharmaciesInner() {
                 {isLoading ? "جارٍ التحميل…" : `${filtered.length} صيدلية متاحة`}
               </p>
             </div>
-            <Link href="/pharmacies/register" className="flex items-center gap-2 rounded-lg border border-primary px-4 py-2 text-label-md text-primary transition-colors hover:bg-primary hover:text-white">
-              <span className="material-symbols-outlined text-[20px]">add_business</span>
-              سجّل صيدليتك
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link href="/pharmacies/products" className="flex items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-label-md text-white shadow-md transition-colors hover:opacity-90">
+                <span className="material-symbols-outlined text-[20px]">pill</span>
+                تصفّح الأدوية والمنتجات
+              </Link>
+              <Link href="/pharmacies/register" className="flex items-center gap-2 rounded-lg border border-primary px-4 py-2 text-label-md text-primary transition-colors hover:bg-primary hover:text-white">
+                <span className="material-symbols-outlined text-[20px]">add_business</span>
+                سجّل صيدليتك
+              </Link>
+            </div>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

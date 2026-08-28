@@ -192,6 +192,45 @@ const applyImport = async (pharmacyId, batchId, file, mode = "upsert") => {
 const listImportBatches = (pharmacyId) =>
   inventoryRepository.findBatchesByPharmacy(pharmacyId);
 
+// ── Public catalog (browse products by availability) ─────
+const getCatalog = (filters) => inventoryRepository.catalog(filters);
+
+const getCatalogFilters = async () => {
+  const categories = await productRepository.distinctCategories();
+  return { categories };
+};
+
+// One product + every pharmacy that stocks it (cheapest first), for the
+// product detail page. Optionally narrowed to a governorate.
+const getProductWithOffers = async (productId, { governorate } = {}) => {
+  const product = await productRepository.findById(productId);
+  if (!product) throw new ApiError("المنتج غير موجود", 404);
+
+  let rows = await inventoryRepository.findPharmaciesStocking([productId]);
+  if (governorate)
+    rows = rows.filter((r) => r.pharmacyId?.address?.city === governorate);
+
+  const offers = rows
+    .filter((r) => r.pharmacyId)
+    .map((r) => ({
+      pharmacyId: r.pharmacyId._id,
+      pharmacyName: r.pharmacyId.pharmacyName,
+      city: r.pharmacyId.address?.city,
+      image: r.pharmacyId.image,
+      price: r.price,
+      stock: r.stock,
+      delivery: r.pharmacyId.delivery?.available ?? false,
+      deliveryFee: r.pharmacyId.delivery?.fee,
+      etaMinutes: r.pharmacyId.delivery?.etaMinutes,
+      pickup: r.pharmacyId.pickup?.available ?? true,
+      workingHours: r.pharmacyId.workingHours,
+      rating: r.pharmacyId.rating,
+    }))
+    .sort((a, b) => a.price - b.price);
+
+  return { product, offers };
+};
+
 // ── Prescription search ───────────────────────────────────
 // "Which pharmacies have this medicine?" + alternatives fallback.
 
@@ -262,6 +301,9 @@ function shapeOffers(rows) {
 }
 
 export {
+  getCatalog,
+  getCatalogFilters,
+  getProductWithOffers,
   listInventory,
   addOrUpdateItem,
   removeItem,
