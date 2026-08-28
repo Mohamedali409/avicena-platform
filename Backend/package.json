@@ -10,8 +10,8 @@
     "seed:base": "node src/seed.js",
     "seed:doctors": "node src/seed.doctors.js",
     "seed:labs": "node src/seed.labs.js",
-    "seed:pharmacy": "node src/seed.pharmacy.js",
     "seed:pharmacies": "node src/seed.pharmacies.js",
+    "seed:journeys": "node src/seed.journeys.js",
     "seed:all": "node src/seed.all.js"
   },
   "author": "Mohamed ali",
