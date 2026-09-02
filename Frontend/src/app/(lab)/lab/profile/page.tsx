@@ -60,7 +60,7 @@ export default function LabProfilePage() {
   const label = "mb-1 block text-label-md text-on-surface-variant";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="space-y-6">
       <h1 className="text-headline-md text-on-surface">ملف المعمل</h1>
 
       {isLoading && (

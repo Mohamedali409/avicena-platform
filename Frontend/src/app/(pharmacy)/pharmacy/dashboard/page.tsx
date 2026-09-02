@@ -1,9 +1,13 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { getPharmacyOrders, listInventory } from "@/features/pharmacy/api";
 import type { Order, OrderStatus } from "@/features/pharmacy/api";
+import { DashboardHeader } from "@/components/shared/DashboardHeader";
+import { DashboardToolbar } from "@/components/shared/DashboardToolbar";
+import { StatCard } from "@/components/shared/StatCard";
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
   pending: "جديد",
@@ -25,25 +29,7 @@ const STATUS_CLASS: Record<OrderStatus, string> = {
   cancelled: "bg-red-100 text-red-700",
 };
 
-function StatCard({
-  icon,
-  label,
-  value,
-}: {
-  icon: string;
-  label: string;
-  value: number | string;
-}) {
-  return (
-    <div className="rounded-xl border border-outline-variant/40 bg-white p-5 shadow-card">
-      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary-container/10 text-primary-container">
-        <span className="material-symbols-outlined">{icon}</span>
-      </div>
-      <p className="text-caption text-on-surface-variant">{label}</p>
-      <p className="text-2xl font-bold text-on-surface">{value}</p>
-    </div>
-  );
-}
+const IN_PROGRESS: OrderStatus[] = ["confirmed", "preparing", "ready", "out_for_delivery"];
 
 export default function PharmacyDashboardPage() {
   const { data: orders = [] } = useQuery({
@@ -55,66 +41,110 @@ export default function PharmacyDashboardPage() {
     queryFn: () => listInventory(1, 1),
   });
 
-  const pending = orders.filter((o) => o.status === "pending").length;
-  const active = orders.filter((o) =>
-    ["confirmed", "preparing", "ready", "out_for_delivery"].includes(o.status),
-  ).length;
+  const [months, setMonths] = useState(6);
+
+  // Everything below the toolbar reflects the selected period.
+  const period = useMemo(() => {
+    const now = new Date();
+    const from = new Date(now.getFullYear(), now.getMonth() - (months - 1), 1);
+    const inRange = orders.filter((o) => {
+      const d = new Date(o.createdAt);
+      return !isNaN(d.getTime()) && d >= from;
+    });
+    return {
+      orders: inRange,
+      pending: inRange.filter((o) => o.status === "pending").length,
+      active: inRange.filter((o) => IN_PROGRESS.includes(o.status)).length,
+      revenue: inRange
+        .filter((o) => o.status === "completed")
+        .reduce((sum, o) => sum + (o.total ?? 0), 0),
+    };
+  }, [orders, months]);
+
+  const buildRows = (): string[][] => {
+    const rows: string[][] = [];
+    rows.push(["تقرير الصيدلية — Avicena"]);
+    rows.push([`الفترة: آخر ${months} أشهر`]);
+    rows.push([]);
+    rows.push(["المؤشر", "القيمة"]);
+    rows.push(["طلبات جديدة", String(period.pending)]);
+    rows.push(["قيد التنفيذ", String(period.active)]);
+    rows.push(["إجمالي طلبات الفترة", String(period.orders.length)]);
+    rows.push(["إيرادات الفترة (ج.م)", String(period.revenue)]);
+    rows.push(["أصناف المخزون", String(inv?.total ?? 0)]);
+    rows.push([]);
+    rows.push(["رقم الطلب", "التاريخ", "عدد الأصناف", "الإجمالي (ج.م)", "الحالة"]);
+    period.orders.forEach((o) =>
+      rows.push([
+        o.orderNumber,
+        new Date(o.createdAt).toLocaleDateString("ar-EG"),
+        String(o.items?.length ?? 0),
+        String(o.total ?? 0),
+        STATUS_LABEL[o.status],
+      ]),
+    );
+    return rows;
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-primary to-primary-container p-6 text-white shadow-card md:p-8">
-        <div className="relative z-10">
-          <h1 className="text-2xl font-bold md:text-3xl">لوحة تحكم الصيدلية 💊</h1>
-          <p className="mt-1 text-white/85">نظرة سريعة على طلباتك ومخزونك</p>
-        </div>
-        <span className="material-symbols-outlined pointer-events-none absolute -left-4 -top-4 text-[140px] text-white/10">
-          local_pharmacy
-        </span>
-      </div>
+    <div className="space-y-8">
+      <DashboardHeader
+        title="لوحة تحكم الصيدلية 💊"
+        subtitle="نظرة سريعة على طلباتك ومخزونك"
+        watermark="local_pharmacy"
+        action={{ href: "/pharmacy/orders", label: "إدارة الطلبات", icon: "receipt_long" }}
+      />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard icon="fiber_new" label="طلبات جديدة" value={pending} />
-        <StatCard icon="local_shipping" label="قيد التنفيذ" value={active} />
-        <StatCard icon="receipt_long" label="إجمالي الطلبات" value={orders.length} />
-        <StatCard icon="inventory_2" label="أصناف المخزون" value={inv?.total ?? 0} />
-      </div>
+      <DashboardToolbar
+        months={months}
+        onMonthsChange={setMonths}
+        buildRows={buildRows}
+        reportTitle="تقرير الصيدلية — Avicena"
+        fileBase="avicena-pharmacy"
+      />
 
-      <div className="rounded-xl border border-outline-variant/40 bg-white p-5 shadow-card">
+      <section className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+        <StatCard icon="fiber_new" tint="amber" label="طلبات جديدة" value={period.pending} href="/pharmacy/orders" />
+        <StatCard icon="local_shipping" tint="blue" label="قيد التنفيذ" value={period.active} href="/pharmacy/orders" />
+        <StatCard icon="receipt_long" tint="primary" label="طلبات الفترة" value={period.orders.length} href="/pharmacy/orders" />
+        <StatCard
+          icon="payments"
+          tint="green"
+          label="إيرادات الفترة"
+          value={`${period.revenue.toLocaleString("ar-EG")} ج.م`}
+        />
+        <StatCard icon="inventory_2" tint="rose" label="أصناف المخزون" value={inv?.total ?? 0} href="/pharmacy/inventory" />
+      </section>
+
+      <div className="rounded-2xl border border-outline-variant/60 bg-white p-5 shadow-card">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-label-lg font-bold text-on-surface">أحدث الطلبات</h2>
-          <Link
-            href="/pharmacy/orders"
-            className="text-caption text-primary hover:underline"
-          >
+          <Link href="/pharmacy/orders" className="text-caption text-primary hover:underline">
             عرض الكل
           </Link>
         </div>
 
-        {orders.length === 0 ? (
+        {period.orders.length === 0 ? (
           <p className="py-8 text-center text-caption text-on-surface-variant">
-            لا توجد طلبات بعد
+            لا توجد طلبات في هذه الفترة
           </p>
         ) : (
           <ul className="divide-y divide-outline-variant/40">
-            {orders.slice(0, 6).map((o: Order) => (
+            {period.orders.slice(0, 6).map((o: Order) => (
               <li key={o._id}>
                 <Link
                   href={`/pharmacy/orders/${o._id}`}
                   className="flex items-center justify-between gap-3 py-3 transition-colors hover:bg-surface-container-low"
                 >
                   <div className="min-w-0">
-                    <p className="text-label-md text-on-surface">
-                      {o.orderNumber}
-                    </p>
+                    <p className="text-label-md text-on-surface">{o.orderNumber}</p>
                     <p className="truncate text-caption text-on-surface-variant">
                       {o.items?.length ?? 0} صنف ·{" "}
                       {o.fulfillment?.method === "delivery" ? "توصيل" : "استلام"}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-label-md text-on-surface">
-                      {o.total} ج.م
-                    </span>
+                    <span className="text-label-md text-on-surface">{o.total} ج.م</span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${STATUS_CLASS[o.status]}`}
                     >

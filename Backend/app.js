@@ -124,11 +124,13 @@ app.use("/api/v1/pharmacy/applications", pharmacyApplicationRoutes);
 // NOTE: specific sub-routes MUST be mounted before the generic "/api/v1/pharmacy"
 // (its GET /:id would otherwise swallow /coupon as an id).
 app.use("/api/v1/pharmacy/coupon", couponRoutes);
-app.use("/api/v1/pharmacy", pharmacyRoutes);
 app.use("/api/v1/pharmacy/product", productRoutes);
 app.use("/api/v1/pharmacy/order", orderRoutes);
 app.use("/api/v1/pharmacy/inventory", inventoryRoutes);
 app.use("/api/v1/pharmacy/medication", medicationRoutes);
+// Generic "/api/v1/pharmacy" (with its GET /:id) MUST come last, otherwise its
+// /:id swallows single-segment sub-paths like /medication, /product, /coupon.
+app.use("/api/v1/pharmacy", pharmacyRoutes);
 
 // ── Error Handler ─────────────────────────────────────────
 app.use(errorMiddleware);

@@ -3,9 +3,15 @@ import { APPLICATION_STATUS } from "./application.constants.js";
 
 const applicationSchema = new mongoose.Schema(
   {
+    // Which kind of partner is applying — the same review flow serves all three.
+    type: {
+      type: String,
+      enum: ["pharmacy", "doctor", "lab"],
+      default: "pharmacy",
+    },
     pharmacyName: {
       type: String,
-      required: [true, "Pharmacy name is required"],
+      required: [true, "Name is required"],
       trim: true,
     },
 

@@ -4,6 +4,7 @@ import * as requestController from "./chat-request.controller.js";
 import { doctorGuard } from "../../shared/guards/doctor.guard.js";
 import { authGuard } from "../../shared/guards/auth.guard.js";
 import voiceUpload from "../../shared/middleware/voice.multer.js";
+import chatImageUpload from "../../shared/middleware/chatImage.multer.js";
 
 const router = Router();
 
@@ -35,6 +36,13 @@ router.post(
   "/upload-voice",
   voiceUpload.single("audio"),
   chatController.uploadVoice,
+);
+
+// Chat image upload (multipart field "image") → { url }
+router.post(
+  "/upload-image",
+  chatImageUpload.single("image"),
+  chatController.uploadImage,
 );
 
 router.get("/conversations", chatController.getMyConversations);

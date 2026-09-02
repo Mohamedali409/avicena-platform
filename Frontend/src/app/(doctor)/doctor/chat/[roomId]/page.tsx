@@ -24,7 +24,7 @@ export default function DoctorChatRoomPage() {
     : undefined;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-3">
+    <div className="space-y-3">
       <div className="flex justify-end">
         <button
           onClick={() => setShowAI((s) => !s)}

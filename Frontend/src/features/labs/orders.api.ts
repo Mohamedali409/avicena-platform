@@ -36,6 +36,7 @@ export interface LabOrder {
     scheduledDate?: string;
     scheduledTime?: string;
   };
+  payment?: { method?: string; status?: "pending" | "paid" };
   status: LabOrderStatus;
   resultUrl?: string;
   cancelReason?: string;

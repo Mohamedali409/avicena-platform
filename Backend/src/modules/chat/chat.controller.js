@@ -10,6 +10,12 @@ const uploadVoice = catchAsync(async (req, res) => {
   successResponse(res, "Voice uploaded", { url });
 });
 
+const uploadImage = catchAsync(async (req, res) => {
+  if (!req.file) throw new ApiError("No image uploaded", 400);
+  const url = `/uploads/chat-images/${req.file.filename}`;
+  successResponse(res, "Image uploaded", { url });
+});
+
 const getParticipant = (req) => ({
   id: req.userId || req.docId,
   type: req.userId ? "user" : "doctor",
@@ -55,4 +61,5 @@ export {
   getRoomUnreadCount,
   getRoomIdWith,
   uploadVoice,
+  uploadImage,
 };

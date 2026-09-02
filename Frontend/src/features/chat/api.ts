@@ -60,6 +60,14 @@ export const uploadVoice = async (blob: Blob): Promise<string> => {
   return data.url as string;
 };
 
+// Upload a chat image (multipart field "image") → returns its relative /uploads URL.
+export const uploadImage = async (file: File): Promise<string> => {
+  const form = new FormData();
+  form.append("image", file, file.name);
+  const { data } = await api.post("/api/chat/upload-image", form);
+  return data.url as string;
+};
+
 // ── Chat requests (legacy gate — booking is the primary gate now) ──────────
 
 // POST /api/chat/request  { docId, initialMessage }  (patient)

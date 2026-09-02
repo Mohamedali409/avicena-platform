@@ -4,9 +4,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { PublicHeader } from "@/components/public/PublicHeader";
-import { PublicFooter } from "@/components/public/PublicFooter";
-import { MobileBottomNav } from "@/components/public/MobileBottomNav";
 import { getLabById, type Lab, type LabTest } from "@/features/labs/api";
 import { createLabOrder } from "@/features/labs/orders.api";
 import { useAuth } from "@/store/auth.store";
@@ -91,10 +88,9 @@ export default function LabDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-on-surface">
-      <PublicHeader active="labs" />
+    <div className="min-h-screen bg-transparent text-on-surface">
 
-      <main className="mx-auto max-w-container-max px-margin-mobile py-20 md:px-margin-desktop md:py-6">
+      <main className="mx-auto max-w-container-max px-margin-mobile pt-6 pb-16 md:px-margin-desktop md:py-6">
         {/* Breadcrumbs */}
         <nav className="flex items-center gap-2 py-6 text-label-md text-on-surface-variant">
           <Link href="/" className="hover:text-primary">الرئيسية</Link>
@@ -250,8 +246,6 @@ export default function LabDetailPage() {
         </div>
       </main>
 
-      <MobileBottomNav />
-      <PublicFooter />
     </div>
   );
 }

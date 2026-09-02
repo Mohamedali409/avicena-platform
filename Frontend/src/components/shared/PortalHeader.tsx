@@ -4,6 +4,7 @@ import Link from "next/link";
 import { NotificationBell } from "./NotificationBell";
 import { HeaderSearch } from "./HeaderSearch";
 import { PortalAccountMenu } from "./PortalAccountMenu";
+import { CartButton } from "@/features/pharmacy/CartButton";
 import { useSidebar } from "@/store/ui.store";
 
 // Top bar for the authenticated portals: a centered role-aware search, with the
@@ -35,6 +36,7 @@ export function PortalHeader({ showBell = true }: { showBell?: boolean }) {
         >
           <span className="material-symbols-outlined">home</span>
         </Link>
+        <CartButton />
         {showBell && <NotificationBell />}
         <PortalAccountMenu />
       </div>

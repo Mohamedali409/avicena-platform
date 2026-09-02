@@ -10,7 +10,7 @@ const registerChatHandlers = (io, socket) => {
 
   socket.on(
     "chat:message",
-    async ({ roomId, receiverId, message, type, audioUrl, duration }) => {
+    async ({ roomId, receiverId, message, type, audioUrl, imageUrl, duration, replyTo }) => {
       try {
         if (socket.role !== "doctor") {
           await requestService.assertChatAllowed(socket.userId, receiverId);
@@ -25,7 +25,9 @@ const registerChatHandlers = (io, socket) => {
           message,
           type,
           audioUrl,
+          imageUrl,
           duration,
+          replyTo,
         });
 
       socket.to(roomId).emit("chat:message", saved);
@@ -42,7 +44,9 @@ const registerChatHandlers = (io, socket) => {
           message:
             type === "audio"
               ? "🎤 رسالة صوتية"
-              : (message || "").substring(0, 50),
+              : type === "image"
+                ? "📷 صورة"
+                : (message || "").substring(0, 50),
           data: { roomId, senderId: socket.userId },
         });
         emitNotification(receiverId, notification);
@@ -65,6 +69,16 @@ const registerChatHandlers = (io, socket) => {
     try {
       await chatService.markRoomAsRead(roomId, socket.userId);
       socket.to(roomId).emit("chat:read", { roomId, readerId: socket.userId });
+    } catch (err) {
+      socket.emit("chat:error", { message: err.message });
+    }
+  });
+
+  // Delete own message (soft) → notify the whole room to show a tombstone.
+  socket.on("chat:delete", async ({ roomId, messageId }) => {
+    try {
+      await chatService.deleteMessage(messageId, socket.userId);
+      io.to(roomId).emit("chat:deleted", { roomId, messageId });
     } catch (err) {
       socket.emit("chat:error", { message: err.message });
     }

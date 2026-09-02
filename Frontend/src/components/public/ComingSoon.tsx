@@ -1,13 +1,10 @@
 import Link from "next/link";
-import { PublicHeader } from "@/components/public/PublicHeader";
-import { PublicFooter } from "@/components/public/PublicFooter";
 import { MobileBottomNav } from "@/components/public/MobileBottomNav";
 
-// Reusable "coming soon" scaffold for pages not yet backed by an API.
-export function ComingSoon({ active, icon, title, subtitle }: { active?: string; icon: string; title: string; subtitle: string }) {
+// Reusable "coming soon" scaffold. Header/footer come from the (public) layout.
+export function ComingSoon({ icon, title, subtitle }: { active?: string; icon: string; title: string; subtitle: string }) {
   return (
-    <div className="flex min-h-screen flex-col bg-background text-on-surface">
-      <PublicHeader active={active} />
+    <div className="flex min-h-[70vh] flex-col bg-transparent text-on-surface">
       <main className="flex flex-1 flex-col items-center justify-center px-margin-mobile py-24 text-center">
         <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-primary-container/10 text-primary-container">
           <span className="material-symbols-outlined text-[44px]">{icon}</span>
@@ -19,7 +16,6 @@ export function ComingSoon({ active, icon, title, subtitle }: { active?: string;
         </Link>
       </main>
       <MobileBottomNav />
-      <PublicFooter />
     </div>
   );
 }

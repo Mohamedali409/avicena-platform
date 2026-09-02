@@ -27,7 +27,7 @@ export default function PatientLabOrdersPage() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-bold text-on-surface md:text-3xl">طلبات التحاليل</h1>
         <p className="mt-1 text-body-md text-on-surface-variant">متابعة تحاليلك ونتائجها</p>
@@ -61,9 +61,29 @@ export default function PatientLabOrdersPage() {
               <div className="mt-3 flex flex-wrap gap-2">
                 {o.tests.map((t, i) => (
                   <span key={i} className="rounded-full bg-surface-container-low px-2.5 py-1 text-caption text-on-surface">
-                    {t.name} · {t.price} ج.م
+                    {t.name} · {t.price} ج.م{t.duration ? ` · ${t.duration}` : ""}
                   </span>
                 ))}
+              </div>
+
+              {/* fulfillment details */}
+              <div className="mt-3 grid gap-2 rounded-xl bg-surface-container-low/60 p-3 text-caption text-on-surface-variant sm:grid-cols-2">
+                {(o.fulfillment?.scheduledDate || o.fulfillment?.scheduledTime) && (
+                  <span className="flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-[16px] text-primary">event</span>
+                    الموعد: {o.fulfillment?.scheduledDate}{o.fulfillment?.scheduledTime ? ` — ${o.fulfillment.scheduledTime}` : ""}
+                  </span>
+                )}
+                <span className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[16px] text-primary">{o.fulfillment?.method === "home" ? "home_health" : "location_on"}</span>
+                  {o.fulfillment?.method === "home"
+                    ? `سحب منزلي — ${[o.fulfillment?.address?.line1, o.fulfillment?.address?.city].filter(Boolean).join("، ") || "العنوان المسجّل"}`
+                    : "زيارة المعمل"}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[16px] text-primary">payments</span>
+                  {o.payment?.status === "paid" ? "مدفوع" : "الدفع عند الاستلام"}
+                </span>
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/30 pt-3">

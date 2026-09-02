@@ -46,9 +46,20 @@ export type OrderStatus =
   | "completed"
   | "cancelled";
 
+export interface OrderPharmacy {
+  _id: string;
+  pharmacyName?: string;
+  image?: string;
+  phone?: string;
+  address?: { line1?: string; line2?: string; city?: string };
+  workingHours?: { from?: string; to?: string };
+  delivery?: { available?: boolean; fee?: number; etaMinutes?: number; minOrder?: number };
+}
+
 export interface Order {
   _id: string;
   orderNumber: string;
+  pharmacyId?: OrderPharmacy | string;
   userId?: { _id: string; name?: string; email?: string } | string;
   items: { productId?: string; name: string; price: number; qty: number; lineTotal: number }[];
   subtotal: number;

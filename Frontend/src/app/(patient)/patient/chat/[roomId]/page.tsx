@@ -22,7 +22,7 @@ export default function PatientChatRoomPage() {
     selfId ? roomId.split("_").find((id) => id !== selfId) : undefined;
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <CallPanel title={title} />
       <ChatRoom
         roomId={roomId}

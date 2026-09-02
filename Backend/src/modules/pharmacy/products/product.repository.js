@@ -46,6 +46,12 @@ const upsertByBarcode = (barcode, data) =>
 const updateProduct = (id, data) =>
   Product.findByIdAndUpdate(id, data, { new: true });
 
+// Distinct non-empty categories among active catalog products (filter chips).
+const distinctCategories = async () => {
+  const cats = await Product.distinct("category", { isActive: true });
+  return cats.filter(Boolean).sort();
+};
+
 function escapeRegex(str = "") {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -57,6 +63,7 @@ export {
   findByName,
   search,
   findAlternatives,
+  distinctCategories,
   upsertByBarcode,
   updateProduct,
   escapeRegex,

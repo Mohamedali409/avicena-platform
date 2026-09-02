@@ -23,7 +23,7 @@ export default function RootLayout({
 }) {
   // Arabic-first, RTL by default.
   return (
-    <html lang="ar" dir="rtl" className={appFont.variable}>
+    <html lang="ar" dir="rtl" className={appFont.variable} suppressHydrationWarning>
       <head>
         {/* Material Symbols icons used by the Clinical Clarity design */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -36,13 +36,14 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
         />
-        {/* Reveal icons only once the font is ready (see globals.css) — with a
-            3s fallback so they never stay hidden if the font fails to load. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(){function r(){document.documentElement.classList.add('symbols-ready')}try{if(document.fonts&&document.fonts.ready){document.fonts.ready.then(r)}else{r()}}catch(e){r()}setTimeout(r,3000)})();",
-          }}
+        {/* Fonts + Font Awesome used by the adopted landing-page design */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
         />
       </head>
       <body className="bg-background font-sans text-on-surface antialiased">

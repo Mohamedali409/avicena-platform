@@ -10,5 +10,6 @@ router.post("/", medicationController.createSchedule);
 router.post("/from-report/:reportId", medicationController.createFromReport);
 router.get("/", medicationController.listSchedules);
 router.patch("/:id/stop", medicationController.stopSchedule);
+router.patch("/:id/dose", medicationController.logDose);
 
 export default router;

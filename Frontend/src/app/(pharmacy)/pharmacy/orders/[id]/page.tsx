@@ -58,7 +58,7 @@ export default function PharmacyOrderDetailPage() {
   );
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="space-y-5">
       <Link href="/pharmacy/orders" className="inline-flex items-center gap-1 text-caption text-primary hover:underline">
         <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
         كل الطلبات

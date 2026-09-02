@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getConversations } from "@/features/chat/api";
 import { listAppointments } from "@/features/booking/api";
 import { CallHistory } from "@/features/video/components/CallHistory";
+import { PresenceDot } from "@/features/chat/PresenceDot";
 import { useAuth } from "@/store/auth.store";
 
 const timeLabel = (iso?: string) =>
@@ -40,7 +41,7 @@ export default function PatientChatListPage() {
     selfId ? (roomId.split("_").find((id) => id !== selfId) ?? "") : "";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="space-y-4">
       <h1 className="text-headline-md text-on-surface">المحادثات</h1>
 
       {isLoading && (
@@ -74,8 +75,9 @@ export default function PatientChatListPage() {
                 href={`/patient/chat/${c.roomId}?name=${encodeURIComponent(name)}`}
                 className="flex items-center gap-3 rounded-xl bg-white p-4 shadow-card transition-all hover:shadow-card-hover"
               >
-                <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-surface-container-low text-primary">
+                <div className="relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-surface-container-low text-primary">
                   <span className="material-symbols-outlined">stethoscope</span>
+                  <PresenceDot userId={other} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">

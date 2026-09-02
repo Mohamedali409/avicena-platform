@@ -1,0 +1,540 @@
+<title>Avicena Design Prompts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  :root {
+    --ground:      #F6F8FC;
+    --surface:     #FFFFFF;
+    --surface-2:   #EEF3FA;
+    --line:        #D8E2EE;
+    --line-soft:   #E8EEF6;
+    --ink:         #0B1C30;
+    --ink-2:       #38495C;
+    --muted:       #6B7C8E;
+    --teal:        #0E7490;
+    --teal-deep:   #005A71;
+    --teal-wash:   #E3F1F6;
+    --amber:       #9A5B15;
+    --amber-wash:  #FBF0E1;
+    --ok:          #1B6E52;
+    --body: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:#0A121B; --surface:#111C28; --surface-2:#16242F; --line:#243541;
+      --line-soft:#1B2A36; --ink:#E7EFF7; --ink-2:#B4C4D2; --muted:#7E93A5;
+      --teal:#43B4CE; --teal-deep:#8AD6EA; --teal-wash:#10323C;
+      --amber:#D8A063; --amber-wash:#31240F; --ok:#5CC49E;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:#0A121B; --surface:#111C28; --surface-2:#16242F; --line:#243541;
+    --line-soft:#1B2A36; --ink:#E7EFF7; --ink-2:#B4C4D2; --muted:#7E93A5;
+    --teal:#43B4CE; --teal-deep:#8AD6EA; --teal-wash:#10323C;
+    --amber:#D8A063; --amber-wash:#31240F; --ok:#5CC49E;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font-family: var(--body); font-size: 15px; line-height: 1.7;
+    direction: rtl; text-align: right; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px 90px; }
+
+  header.top { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 14px; }
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 6px; }
+  h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 700; margin: 0; letter-spacing: -.02em; }
+  header.top p { color: var(--muted); margin: 8px 0 0; max-width: 60ch; font-size: 14px; }
+
+  .how { background: var(--teal-wash); border-radius: 12px; padding: 14px 18px;
+    margin: 18px 0 26px; font-size: 14px; color: var(--ink-2); }
+  .how b { color: var(--teal-deep); }
+  .how a { color: var(--teal-deep); }
+
+  h2.sec { font-size: 20px; font-weight: 700; margin: 38px 0 6px; letter-spacing: -.01em; }
+  h2.sec .n { font-family: var(--mono); font-size: 12px; color: var(--teal); margin-left: 8px; font-weight: 400; }
+  .sec-note { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+
+  .card { background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; margin-bottom: 16px; overflow: hidden; }
+  .card > .head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 13px 16px; border-bottom: 1px solid var(--line-soft); background: var(--surface-2); }
+  .card > .head h3 { margin: 0; font-size: 15.5px; font-weight: 600; flex: 1; min-width: 180px; }
+  .tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em;
+    background: var(--teal-wash); color: var(--teal-deep); border-radius: 20px; padding: 3px 9px; }
+  .tag.p { background: var(--amber-wash); color: var(--amber); }
+  .copy { font-family: var(--body); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    background: var(--teal); color: #fff; border: 0; border-radius: 8px; padding: 6px 14px;
+    transition: opacity .15s; }
+  .copy:hover { opacity: .88; }
+  .copy:focus-visible { outline: 2px solid var(--teal-deep); outline-offset: 2px; }
+  .copy.done { background: var(--ok); }
+
+  pre { margin: 0; padding: 16px; overflow-x: auto; background: var(--surface);
+    font-family: var(--mono); font-size: 12.4px; line-height: 1.72; color: var(--ink-2);
+    direction: ltr; text-align: left; white-space: pre-wrap; word-wrap: break-word; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .mini { background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; }
+  .mini b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+  .mini span { color: var(--muted); font-size: 12.5px; }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+  .sw { border-radius: 9px; border: 1px solid var(--line); overflow: hidden; width: 108px; }
+  .sw .chip { height: 40px; }
+  .sw .lbl { font-family: var(--mono); font-size: 10px; padding: 5px 7px; color: var(--muted); background: var(--surface); }
+
+  ol.steps { padding-right: 20px; margin: 0 0 20px; }
+  ol.steps li { margin-bottom: 5px; color: var(--ink-2); }
+  ol.steps b { color: var(--ink); }
+
+  footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 12.5px; }
+</style>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">Avicena · UI/UX Prompt Library</div>
+    <h1>برومبتات تصميم واجهات أفيسينا</h1>
+    <p>برومبتات جاهزة للصق في <strong>open-design.ai</strong> — مبنية على نظام التصميم الفعلي في الريبو (الألوان، الخط، المسافات، الظلال) عشان اللي يطلع يبقى قابل للتنفيذ مباشرة مش تصميم عام.</p>
+  </header>
+
+  <div class="how">
+    <b>طريقة الاستخدام:</b> الصق <b>برومبت الأساس</b> (رقم 0) أول مرة عشان تثبّت نظام التصميم، وبعدها الصق برومبت أي صفحة لوحده. لو الأداة مبتحتفظش بالسياق بين الطلبات، الصق الأساس + الصفحة مع بعض في رسالة واحدة.
+  </div>
+
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#0E7490"></div><div class="lbl">#0E7490 primary</div></div>
+    <div class="sw"><div class="chip" style="background:#005A71"></div><div class="lbl">#005A71 deep</div></div>
+    <div class="sw"><div class="chip" style="background:#0B1C30"></div><div class="lbl">#0B1C30 ink</div></div>
+    <div class="sw"><div class="chip" style="background:#F8F9FF"></div><div class="lbl">#F8F9FF bg</div></div>
+    <div class="sw"><div class="chip" style="background:#EFF4FF"></div><div class="lbl">#EFF4FF surface</div></div>
+    <div class="sw"><div class="chip" style="background:#D3E4FE"></div><div class="lbl">#D3E4FE variant</div></div>
+  </div>
+
+  <!-- ══════════ 0 · BASE ══════════ -->
+  <h2 class="sec">برومبت الأساس — نظام التصميم <span class="n">00</span></h2>
+  <p class="sec-note">الصقه أول مرة. بيثبّت الهوية والقواعد لكل الشاشات بعد كده.</p>
+
+  <div class="card">
+    <div class="head">
+      <h3>Design System Foundation</h3>
+      <span class="tag">paste first</span>
+      <button class="copy" data-t="p0">نسخ</button>
+    </div>
+    <pre id="p0">You are designing a production-grade healthcare SaaS product called **Avicena** — an Arabic-first telemedicine platform that connects patients with doctors, laboratories, and pharmacies in one place.
+
+DESIGN SYSTEM — follow exactly, do not invent new colors:
+
+Brand & color
+- Primary action / brand: #0E7490 (medical teal)
+- Primary deep (hover, headings accent): #005A71
+- Ink / body text: #0B1C30
+- Secondary text: #3F484C
+- Muted text: #6F787D
+- Page background: #F8F9FF
+- Card surface: #FFFFFF
+- Subtle surface (alternating sections): #EFF4FF
+- Elevated surface: #E5EEFF
+- Border / divider: #BEC8CD at 40% opacity
+- Success: #1B6E52   Warning: #9A5B15   Error: #BA1A1A
+- Use teal sparingly and with intent: primary buttons, active states, key icons. Never a teal gradient wash over a whole hero.
+
+Typography
+- Font family: "IBM Plex Sans Arabic" for everything (Arabic + Latin numerals).
+- Display: 48px / bold / line-height 1.2
+- H1: 32px semibold, H2: 24px semibold, Body: 16px regular (line-height 1.6)
+- Label: 14px medium, letter-spacing 0.02em. Caption: 12px.
+- Arabic text must never be justified — always start-aligned.
+
+Layout & shape
+- Direction: RTL (right-to-left). Arabic UI. All icons, arrows, and progress flow right-to-left.
+- Max content width 1280px, side padding 32px desktop / 16px mobile.
+- Section vertical rhythm: 64px. Grid gutter 24px. Base spacing unit 8px.
+- Corner radius: 8px small elements, 16px cards, 24px feature panels.
+- Shadows: cards 0 4px 20px rgba(0,0,0,0.04); hover 0 10px 30px rgba(0,0,0,0.08). No hard borders on cards — rely on shadow + hairline.
+- Icons: Google Material Symbols, rounded, outlined by default and filled for active state.
+
+Voice & content
+- All copy in Modern Standard Arabic, warm and reassuring but clinical — never playful.
+- Use realistic Arabic names, specialties, and prices in Egyptian Pounds (ج.م).
+- Never use lorem ipsum or placeholder text.
+
+Quality bar
+- This must look like a funded health-tech product, not a template: real content density, considered empty states, visible hierarchy, generous whitespace, and no decorative clutter.
+- Deliver each screen at desktop (1440px) and mobile (390px).</pre>
+  </div>
+
+  <!-- ══════════ 1 · HOME ══════════ -->
+  <h2 class="sec">الصفحة الرئيسية (Landing) <span class="n">01</span></h2>
+  <p class="sec-note">الأولوية. سيرش بار بارز في الأول، وقصة المنصة كاملة من فوق لتحت.</p>
+
+  <div class="card">
+    <div class="head">
+      <h3>Home / Landing Page</h3>
+      <span class="tag p">ابدأ بيها</span>
+      <button class="copy" data-t="p1">نسخ</button>
+    </div>
+    <pre id="p1">Design the **public landing page** for Avicena. This page must sell the platform in one scroll and make search the first thing a visitor touches.
+
+SECTION 1 — Sticky header
+- Right: logo "Avicena" with a stethoscope mark in #0E7490.
+- Center: nav links — الأطباء · المعامل · الصيدليات · النقاط
+- Left: "تسجيل الدخول" as a text button + "إنشاء حساب" as a filled #0E7490 button.
+- Transparent over the hero, turns to white with a hairline border and slight blur on scroll.
+
+SECTION 2 — Hero with the primary search (the centrepiece)
+- Headline, two lines, 48px bold: "استشارتك الطبية عن بُعد" / "بكل خصوصية وأمان"
+- Sub-headline 18px, muted: "احجز مع أفضل الأطباء، اطلب تحاليلك، واستلم دواءك — من مكان واحد."
+- Directly under it, a large elevated SEARCH CARD (white, radius 24px, shadow 0 10px 30px rgba(0,0,0,.08), width up to 900px):
+  · A row of four pill tabs at the top of the card: أطباء (active) · معامل · صيدليات · أدوية. Active tab is filled #0E7490 with white text; the rest are quiet ghost pills.
+  · Under the tabs, one horizontal search row split into three fields separated by hairline dividers:
+      1. "ابحث عن طبيب أو تخصص" with a search icon
+      2. "المدينة" with a location icon and a dropdown chevron
+      3. A large filled #0E7490 button, radius 12px, label "ابحث" with a search icon
+  · Below the row, small quick-chips in muted grey: "باطنة" "أطفال" "جلدية" "أسنان" "عظام" — clicking pre-fills the search.
+  · On mobile the three fields stack vertically and the button becomes full-width.
+- Under the search card, a thin trust row: three items separated by dots — "✓ موثوق من +10,000 مريض" · "✓ أطباء معتمدون" · "✓ دفع آمن".
+- Right side of the hero (desktop only): a warm photograph of an Arab doctor in a video consultation, in a rounded 24px frame, with two small floating glass cards overlapping it: one showing "رد خلال 15 دقيقة" with a clock icon, one showing "متاح الآن — د. أحمد سليم" with a green pulsing dot.
+- Hero background: very light #F8F9FF with a soft abstract medical pattern at 4% opacity. No heavy gradient.
+
+SECTION 3 — Quick actions
+Four equal cards in a row (2×2 on mobile), each with a tinted icon square, a title, and one line of description:
+  · احجز كشف — "اختر طبيبك واحجز موعدك فورًا" (calendar icon, teal tint)
+  · استشارة فورية — "تحدث مع طبيب خلال دقائق" (video icon, blue tint)
+  · حجز تحاليل — "اطلب تحاليلك من أقرب معمل" (biotech icon, green tint)
+  · اطلب دواء — "وصل دواءك لباب البيت" (pharmacy icon, amber tint)
+Cards lift 4px on hover with the deeper shadow.
+
+SECTION 4 — Specialties
+- Heading "التخصصات الطبية" with a quiet "عرض الكل ←" link on the far side.
+- A horizontally scrollable row of 8 specialty tiles: باطنة، أطفال، جلدية، أسنان، عظام، نساء وتوليد، قلب، مخ وأعصاب.
+- Each tile: 96px square, white, radius 16px, an outlined Material icon in #0E7490, the name below in 14px, and a tiny muted count like "٤٢ طبيب".
+
+SECTION 5 — How it works
+Heading "كيف تعمل المنصة؟". Three numbered steps laid out horizontally with a thin connecting line between them (right to left):
+  ١ ابحث واختر — "تصفح الأطباء حسب التخصص والتقييم والسعر"
+  ٢ احجز وادفع — "اختر الموعد المناسب وادفع بأمان"
+  ٣ استشر واستلم — "قابل طبيبك أونلاين واستلم تقريرك وروشتتك"
+Each step has a large ghosted number behind a small teal icon.
+
+SECTION 6 — Featured doctors
+- Heading "نخبة الأطباء المتخصصين" + sub "أفضل رعاية من قِبل خبراء معتمدين".
+- Four doctor cards in a row. Each card: circular photo, name "د. سارة المنصور", specialty "استشاري طب الأسرة" in muted, a star rating "4.9 (٢١٠ تقييم)", a price chip "٢٠٠ ج.م / كشف", an availability line with a green dot "متاح اليوم", and a full-width outlined "احجز" button that fills teal on hover.
+
+SECTION 7 — Laboratories
+- Heading "المعامل المتميزة". Three wide cards: lab logo, name, verified badge, city with a location icon, "٤٥ تحليل متاح", working hours, and a "احجز فحصاً" button.
+
+SECTION 8 — AI assistant (the differentiator — give it real weight)
+- A full-width panel, radius 24px, deep #005A71 background with white text.
+- Right: headline "مساعد طبي ذكي يقرأ تاريخك المرضي" + paragraph "يلخّص تقاريرك السابقة ويجيب على أسئلة طبيبك بالاستناد إلى سجلك أنت — لا إلى معلومات عامة." + a white pill button "تعرّف أكثر".
+- Left: a stylized chat mock-up on a dark translucent card showing one doctor question and a short AI answer with a small "مبني على ٣ تقارير" source chip.
+
+SECTION 9 — Trust numbers
+A four-column strip on #EFF4FF: "+10,000 مريض" · "+٣٥٠ طبيب" · "+٤٠ معمل" · "٤.٨ متوسط التقييم". Large teal numerals, small muted labels.
+
+SECTION 10 — Testimonials
+Heading "ماذا يقول مرضانا". Three quote cards with a small avatar, name, city, five stars, and two lines of Arabic testimonial.
+
+SECTION 11 — Provider CTA
+A split panel: right side "هل أنت طبيب أو معمل أو صيدلية؟" with a line "انضم إلى المنصة ووسّع قاعدة مرضاك" and a filled teal button "سجّل كمقدّم خدمة"; left side a light illustration. Background #E5EEFF, radius 24px.
+
+SECTION 12 — Footer
+Four columns (المنصة · للمرضى · لمقدمي الخدمة · تواصل معنا), an app-store row, social icons, and a bottom bar with copyright and links to الشروط والخصوصية. Dark #0B1C30 background, muted text, teal links.
+
+Deliver desktop 1440px and mobile 390px.</pre>
+  </div>
+
+  <!-- ══════════ 2 · PUBLIC ══════════ -->
+  <h2 class="sec">الصفحات العامة <span class="n">02</span></h2>
+  <p class="sec-note">اللي أي زائر يشوفها من غير تسجيل دخول.</p>
+
+  <div class="card">
+    <div class="head"><h3>قائمة الأطباء — /doctors</h3><button class="copy" data-t="p2">نسخ</button></div>
+    <pre id="p2">Design the **doctor directory** page for Avicena.
+
+- Compact page header: title "الأطباء" + result count "٣٥٠ طبيب متاح".
+- A sticky search bar at the top repeating the hero search in a slimmer form: text field + city + "ابحث".
+- Right sidebar (desktop) / bottom sheet (mobile) with filters: التخصص (checkbox list), السعر (range slider ٥٠–٥٠٠ ج.م), التقييم (star options), المتاح اليوم (toggle), نوع الكشف (كشف / استشارة أونلاين). A "مسح الفلاتر" text button at the top of the panel.
+- Main area: a responsive grid of doctor cards (3 columns desktop, 1 mobile) using the same card design as the landing page, plus a small "متاح اليوم" or "مشغول" status pill.
+- A sort dropdown above the grid: الأعلى تقييماً · الأقل سعراً · الأقرب موعداً.
+- Include an empty state: a light illustration with "لا يوجد أطباء مطابقون" and a "مسح الفلاتر" button.
+- Include a loading state with 6 skeleton cards.
+- Pagination as a centered numeric pager at the bottom.</pre>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>صفحة الطبيب + الحجز — /doctors/[id]</h3><button class="copy" data-t="p3">نسخ</button></div>
+    <pre id="p3">Design the **doctor profile and booking** page for Avicena.
+
+- Breadcrumb: الرئيسية ← الأطباء ← اسم الطبيب.
+- Profile header card: large circular photo, name "د. سارة المنصور", specialty, degree, years of experience, a verified badge, star rating with review count, city, and two chips: "٢٠٠ ج.م كشف" and "١٥٠ ج.م استشارة".
+- Two-column layout below (stacks on mobile):
+  RIGHT (main): tabbed content — نبذة · المؤهلات · التقييمات. The نبذة tab shows a paragraph plus a list of areas of expertise as small chips. التقييمات shows review cards with avatar, stars, date, and text.
+  LEFT (sticky, 24px radius, white, shadow): the BOOKING PANEL —
+    · A horizontal date strip of the next 7 days (day name over day number), selected day filled teal.
+    · A grid of available time slots as outlined pills; unavailable slots are greyed and struck through; the selected slot is filled teal.
+    · A radio row: كشف / استشارة أونلاين, with the price updating.
+    · A total row and a full-width filled "تأكيد الحجز" button.
+    · Small muted note: "الدفع بعد تأكيد الطبيب".
+- Below the fold: "أطباء مشابهون" — a row of four smaller doctor cards.
+- Show the logged-out variant where the booking button reads "سجّل الدخول للحجز".</pre>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>المعامل + صفحة المعمل — /labs</h3><button class="copy" data-t="p4">نسخ</button></div>
+    <pre id="p4">Design two pages for Avicena's **laboratory** section.
+
+PAGE A — Lab directory (/labs)
+- Header "المعامل الطبية" with a search field and city filter.
+- Grid of lab cards: logo, name, verified badge, city, hours "٨ ص – ١٠ م", "٤٥ تحليل متاح", star rating, and a "عرض التحاليل" button.
+
+PAGE B — Lab detail with test ordering (/labs/[id])
+- Lab header card: cover strip, logo, name, verified badge, address with a map pin, phone, working hours, and certification chips.
+- Main area: a searchable, selectable TEST CATALOG. Each test row is a checkbox line showing test name (e.g. "صورة دم كاملة (CBC)"), a short description, result turnaround "النتيجة خلال ساعتين", and the price on the far side. Selected rows get a light teal tint.
+- Sticky ORDER PANEL on the side (radius 24px, top border 4px #0E7490):
+    · Title "طلب التحاليل" with a receipt icon.
+    · The list of chosen tests, each removable with a small ✕.
+    · A toggle group: "زيارة المعمل" / "سحب عينة منزلي".
+    · A date and time picker, then a phone field.
+    · A total row "الإجمالي (٣ تحاليل)" with a large teal amount, and a filled "تأكيد الحجز" button.
+    · Muted note: "الدفع بعد إتمام سحب العينة".
+- Empty state for the panel: a science icon with "اختر التحاليل من القائمة".</pre>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>الصيدليات + النقاط — /pharmacies · /points</h3><button class="copy" data-t="p5">نسخ</button></div>
+    <pre id="p5">Design two pages for Avicena.
+
+PAGE A — Pharmacy directory (/pharmacies)
+- Header "الصيدليات" with a search field and a "الأقرب إليّ" location button.
+- Pharmacy cards: logo, name, verified badge, district, delivery info chips ("توصيل خلال ٤٥ د" · "حد أدنى ٥٠ ج.م" · "استلام من الفرع"), rating, and an "تصفّح المنتجات" button.
+- A promotional strip above the grid: "لديك روشتة؟ اطلب أدويتها بضغطة واحدة" with an upload/prescription icon and a teal button.
+
+PAGE B — Loyalty points (/points)
+- A hero balance card, radius 24px, deep teal #005A71, white text: large number "١,٢٥٠ نقطة", a caption "تعادل ١٢٥ ج.م", and a progress bar toward the next tier with the label "٢٥٠ نقطة للوصول إلى المستوى الذهبي".
+- Three tier cards: فضي · ذهبي (current, highlighted with a teal border) · بلاتيني — each listing its benefits.
+- "كيف تكسب النقاط؟" — four small cards: حجز موعد (+٥٠)، إتمام استشارة (+٧٥)، طلب تحاليل (+٤٠)، شراء دواء (+٣٠).
+- A transaction history table: التاريخ · النشاط · النقاط (green for earned, red for redeemed) · الرصيد.
+- A "استبدال النقاط" panel with redeem options as cards.</pre>
+  </div>
+
+  <!-- ══════════ 3 · AUTH ══════════ -->
+  <h2 class="sec">صفحات الدخول والتسجيل <span class="n">03</span></h2>
+  <p class="sec-note">خمس شاشات بنفس القالب البصري.</p>
+
+  <div class="card">
+    <div class="head"><h3>Auth — 5 شاشات</h3><button class="copy" data-t="p6">نسخ</button></div>
+    <pre id="p6">Design the **authentication flow** for Avicena — five screens sharing one layout.
+
+SHARED LAYOUT
+- Split screen on desktop: the form on a white panel occupying 45% on the right; the remaining 55% on the left is a deep #005A71 brand panel containing the Avicena logo, a short value line "رعايتك الصحية في مكان واحد", three benefit bullets with small icons, and a subtle abstract medical pattern. On mobile only the form shows, with the logo at the top.
+- Form panel max width 420px, centred vertically, 32px padding.
+- Inputs: 48px tall, radius 12px, 1px #BEC8CD border, label above in 14px medium, focus state turns the border #0E7490 with a 3px teal ring at 15% opacity. Error state: red border plus a 12px red message under the field with a small alert icon.
+- Primary button: full width, 48px, filled #0E7490, radius 12px.
+
+SCREEN 1 — تسجيل الدخول
+Title "أهلاً بعودتك" + sub "سجّل دخولك للمتابعة". Fields: البريد الإلكتروني، كلمة المرور (with a show/hide eye toggle). A row with a "تذكرني" checkbox and a "نسيت كلمة المرور؟" link. Primary button "تسجيل الدخول". A divider "أو". A white Google button with the Google mark: "الدخول بحساب Google". Bottom line: "ليس لديك حساب؟ إنشاء حساب".
+
+SCREEN 2 — إنشاء حساب
+Title "أنشئ حسابك". Fields: الاسم الكامل، البريد الإلكتروني، رقم الهاتف، كلمة المرور with a live strength meter (weak/medium/strong bar), تأكيد كلمة المرور. A checkbox: "أوافق على الشروط وسياسة الخصوصية". Button "إنشاء الحساب".
+
+SCREEN 3 — تأكيد البريد (OTP)
+A centred card with a mail icon in a teal circle, title "تأكيد بريدك الإلكتروني", text "أدخل الرمز المكوّن من ٦ أرقام المرسل إلى ahmed@example.com". Six separate digit boxes, 56px square, that highlight teal as they fill. A countdown "إعادة الإرسال خلال ٠٠:٤٥" that becomes an active "إعادة إرسال الرمز" link at zero. Button "تأكيد".
+
+SCREEN 4 — نسيت كلمة المرور
+Title "نسيت كلمة المرور؟" + "أدخل بريدك وسنرسل لك رمز إعادة التعيين". One email field and a button "إرسال الرمز". A back link "العودة لتسجيل الدخول". Also show the success state: a green check circle with "تم إرسال الرمز إلى بريدك".
+
+SCREEN 5 — إعادة تعيين كلمة المرور
+Title "كلمة مرور جديدة". Fields: كلمة المرور الجديدة (with strength meter), تأكيد كلمة المرور، plus a live checklist of requirements that tick green as satisfied (٨ أحرف على الأقل · حرف كبير · رقم). Button "حفظ كلمة المرور".</pre>
+  </div>
+
+  <!-- ══════════ 4 · PATIENT ══════════ -->
+  <h2 class="sec">بورتال المريض <span class="n">04</span></h2>
+  <p class="sec-note">الشِل المشترك أولًا، وبعده الشاشات.</p>
+
+  <div class="card">
+    <div class="head"><h3>الشِل + لوحة المريض</h3><span class="tag">shell</span><button class="copy" data-t="p7">نسخ</button></div>
+    <pre id="p7">Design the **patient portal shell and dashboard** for Avicena.
+
+SHELL (reused by every patient screen)
+- Right sidebar, 264px wide, white, hairline left border. At the top: the Avicena logo in a rounded teal square with the wordmark and a small caption "منصة الرعاية المتكاملة". Below it a user card: avatar, name "أحمد محمود", and role "مريض", on a light #EFF4FF panel with radius 12px.
+- Navigation list with Material icons: لوحة التحكم · مواعيدي · الاستشارات · تقاريري · الصيدليات · طلباتي · التحاليل · المحادثات · الاشتراك · الملف الشخصي. The active item gets a 4px teal bar on its right edge, a light teal background, bold text, and a filled icon.
+- A "تسجيل الخروج" button pinned at the bottom in a soft red container.
+- Top bar: a page title on the right; on the left a search field, a notification bell with a red dot badge, and an avatar menu. Sticky, white, blurred, hairline bottom border.
+- Mobile: the sidebar becomes a slide-in drawer from the right with a dim backdrop; a bottom tab bar shows the five most-used destinations.
+
+DASHBOARD CONTENT
+- A welcome banner, radius 24px, teal gradient from #005A71 to #0E7490, white text: "مرحباً أحمد 👋" with "لديك موعدان قادمان هذا الأسبوع" and a white "احجز موعد جديد" button. A large translucent medical icon bleeds off the left edge.
+- Four stat cards: المواعيد القادمة (٢) · الاستشارات (٥) · التقارير (٨) · النقاط (١,٢٥٠). Each has a tinted icon square, a small muted label, and a large bold number.
+- "موعدك القادم" — a wide highlighted card: doctor avatar, name, specialty, date and time with a calendar icon, a "بعد يومين" chip, and two buttons: "انضم للمكالمة" (filled) and "إلغاء" (ghost red).
+- Two columns below: "آخر التقارير" as a list with a document icon, doctor name, diagnosis, date, and a download action; and "تذكيرات الدواء" as a list with a pill icon, medicine name, dose, next time, and a "تم" checkbox.
+- A quick-actions row of four tiles matching the landing page actions.</pre>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>المواعيد · الاستشارات · التقارير</h3><button class="copy" data-t="p8">نسخ</button></div>
+    <pre id="p8">Design three **patient portal** screens for Avicena, inside the patient shell.
+
+SCREEN 1 — مواعيدي
+- Tabs: القادمة (active) · المكتملة · الملغاة, each with a count badge.
+- Appointment cards in a vertical list. Each: doctor avatar, name, specialty, a date/time row with icons, a type chip (كشف / استشارة أونلاين), a status pill with a coloured dot (قادم = blue, مكتمل = green, ملغي = grey), the fee, and actions on the far side — "انضم للمكالمة" when the appointment is today, "إعادة جدولة", and "إلغاء" in ghost red.
+- Cancelling opens a confirmation modal: warning icon, "هل أنت متأكد من إلغاء الموعد؟", the appointment summary, and two buttons (إلغاء الموعد in red, تراجع ghost).
+- Empty state: a calendar illustration, "لا توجد مواعيد قادمة", and a teal "احجز موعدك الأول" button.
+
+SCREEN 2 — الاستشارات
+- Same list pattern but for follow-up consultations: doctor, scheduled day and time, notes preview, status, and actions "تعديل الموعد" and "إلغاء".
+- Editing the time opens a modal with a compact date strip and time slot grid.
+
+SCREEN 3 — تقاريري
+- A searchable, filterable list (filter by doctor and by date range).
+- Each report row: a document icon in a tinted square, patient-facing title (the diagnosis), doctor name, date, and actions: "عرض" and "تحميل PDF".
+- Clicking "عرض" opens a full report modal or page: header with patient and doctor blocks side by side, the visit date, then labelled sections — الشكوى · الفحص · التشخيص · العلاج · ملاحظات · الزيارة القادمة. The العلاج section renders each medicine as its own row with name, dose, and duration. A footer action bar: "تحميل PDF" and "اطلب الأدوية من صيدلية" (teal, links to the pharmacy flow).</pre>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>الشات + المكالمة</h3><span class="tag p">real-time</span><button class="copy" data-t="p9">نسخ</button></div>
+    <pre id="p9">Design the **chat and video call** experience for Avicena's patient portal.
+
+SCREEN 1 — قائمة المحادثات
+- A two-pane layout on desktop: a conversation list on the right (320px) and the open room on the left.
+- Conversation rows: doctor avatar with an online green dot, name, last message preview truncated, time, and an unread count badge in teal.
+- Above the list, a segmented control: الكل · نشطة · طلبات معلّقة.
+- A "طلب محادثة جديدة" button opens a modal to pick a doctor and write a first message, with a clear note: "لن تبدأ المحادثة إلا بعد موافقة الطبيب".
+- Empty state: "لا توجد محادثات بعد".
+
+SCREEN 2 — غرفة المحادثة
+- Room header: doctor avatar, name, specialty, an online status line, and on the far side three circular icon buttons — audio call, video call, and a menu.
+- Message thread: patient bubbles aligned to the right in #0E7490 with white text; doctor bubbles aligned to the left in white with a hairline border. Each bubble shows time and, for the patient, a read receipt (double check turning teal).
+- Include a voice-note bubble: a play button, a waveform, and a duration.
+- Include a system chip centred in the thread: "📞 مكالمة فيديو — ١٢ دقيقة".
+- Composer bar at the bottom: an attachment icon, a text field with the placeholder "اكتب رسالتك…", a microphone button, and a filled teal send button. Show the recording state where the field is replaced by a red pulsing dot, a running timer, and cancel/send actions.
+- Show a "طلبك قيد المراجعة" state where the composer is disabled with an explanatory line.
+
+SCREEN 3 — مكالمة الفيديو
+- Full-bleed dark #0B1C30 stage. The remote participant fills the screen; the local camera sits in a small rounded 16px picture-in-picture card in the top corner, draggable.
+- A top overlay bar: doctor name, specialty, a connection-quality indicator, and a running call timer.
+- A floating control bar at the bottom centre on a translucent dark pill: mute, camera off, screen share, chat, and a red circular end-call button that is visually larger than the rest.
+- Show three states: the incoming-call screen (large avatar, name, "مكالمة واردة…", green accept and red decline buttons), the connecting state with a spinner and "جارٍ الاتصال…", and the audio-only variant where the stage shows a large avatar with an animated audio ring.</pre>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>الصيدلية: تصفّح · سلة · طلبات</h3><button class="copy" data-t="p10">نسخ</button></div>
+    <pre id="p10">Design the **pharmacy shopping flow** inside Avicena's patient portal.
+
+SCREEN 1 — تصفّح الصيدليات والمنتجات
+- A pharmacy picker strip at the top: horizontally scrollable pharmacy chips with logo, name, and delivery time; the selected one is outlined teal.
+- A product search field plus category chips: مسكنات · مضادات حيوية · فيتامينات · عناية · أطفال.
+- Product grid (4 columns desktop, 2 mobile): product image on a light square, name, short description, price in teal bold, a stock line ("متوفر" green / "كمية محدودة" amber), and an "أضف للسلة" button that turns into a quantity stepper once used.
+- A prominent banner: "اطلب أدوية روشتتك" — pick a report and auto-match its medicines.
+
+SCREEN 2 — السلة وإتمام الطلب
+- Right column: cart line items with thumbnail, name, unit price, a quantity stepper, a line total, and a remove ✕. A coupon field with an "تطبيق" button; when applied show a green chip "تم تطبيق NOOR10 — خصم ١٠٪".
+- Left column, sticky summary card: الإجمالي الفرعي · الخصم (green, negative) · رسوم التوصيل · الإجمالي (large, teal). Above it a toggle: "توصيل" / "استلام من الفرع"; choosing توصيل reveals address fields and shows the ETA and minimum-order note.
+- A payment method radio group: الدفع عند الاستلام (selected) · بطاقة.
+- Full-width "تأكيد الطلب" button.
+- Empty cart state: a cart illustration with "سلتك فارغة" and a "تصفّح المنتجات" button.
+
+SCREEN 3 — طلباتي وتتبّع الطلب
+- Order list rows: order number, pharmacy name, item count, total, date, and a status pill.
+- Order detail: a horizontal STEPPER showing قيد الانتظار → مؤكّد → قيد التحضير → جاهز → خرج للتوصيل → مكتمل, with completed steps filled teal, the current step pulsing, and future steps grey. Under it the item list, the price breakdown, the delivery address, and a "إلغاء الطلب" ghost-red button that is only enabled in the first two steps.</pre>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>التحاليل · الاشتراك · الملف الشخصي</h3><button class="copy" data-t="p11">نسخ</button></div>
+    <pre id="p11">Design three more **patient portal** screens for Avicena.
+
+SCREEN 1 — طلبات التحاليل
+- List of lab orders. Each card: lab name with a biotech icon, order number, date, the ordered tests as small chips, the fulfilment method (زيارة المعمل / سحب منزلي), the total, and a status pill (قيد الانتظار · مؤكّد · تم سحب العينة · مكتمل · مرفوض) with a coloured dot.
+- When the status is مكتمل the card gains a filled teal "تحميل النتائج" button with a download icon.
+- An "إلغاء" ghost-red action is available only while the order is still pending or confirmed.
+- Empty state: a biotech illustration, "لا توجد طلبات تحاليل بعد", and a "تصفّح المعامل" button.
+
+SCREEN 2 — الاشتراك
+- Three plan cards side by side: مجاني · أساسي · مميز. The current plan is outlined in teal with a "خطتك الحالية" ribbon; the recommended plan is slightly raised with a "الأكثر اختياراً" badge.
+- Each card: plan name, price per month in large teal numerals, and a feature list with green check icons for included and grey dashes for excluded features.
+- Under the cards, a billing panel: current plan, renewal date, payment method, an "إلغاء الاشتراك" ghost-red link, and an invoice history table (التاريخ · الخطة · المبلغ · الحالة · تحميل).
+
+SCREEN 3 — الملف الشخصي
+- A profile header: large avatar with a camera overlay button for changing the picture, the name, the email, and a "عضو منذ يناير ٢٠٢٦" caption.
+- Tabbed sections: البيانات الشخصية · الأمان · الإشعارات.
+  · البيانات: a two-column form — الاسم، البريد (disabled with a lock icon)، الهاتف، النوع، تاريخ الميلاد، الجنسية، الرقم القومي، العنوان — with a "حفظ التغييرات" button that is disabled until something changes.
+  · الأمان: change-password fields with a strength meter, plus an active-sessions list.
+  · الإشعارات: toggle rows for email, in-app, and medication reminders.
+- Show a success toast at the top: a green check with "تم حفظ التغييرات بنجاح".</pre>
+  </div>
+
+  <!-- ══════════ 5 · SYSTEM ══════════ -->
+  <h2 class="sec">حالات النظام <span class="n">05</span></h2>
+  <p class="sec-note">اللي بيفرّق بين تصميم قالب وتصميم منتج حقيقي.</p>
+
+  <div class="card">
+    <div class="head"><h3>States, Empty, Errors, Responsive</h3><button class="copy" data-t="p12">نسخ</button></div>
+    <pre id="p12">Design the **system states and component library** for Avicena so every screen behaves consistently.
+
+COMPONENTS
+- Buttons in four variants (filled teal, outlined, ghost, destructive) and three sizes, each with default, hover, focus ring, disabled, and loading (spinner + dimmed label) states.
+- Form fields: default, focused, filled, disabled, error, and success, with helper text.
+- Status pills: a coloured dot plus label, in blue, green, amber, red, and grey.
+- Modal: 480px wide, radius 24px, a title row with a close ✕, body, and a right-aligned action row. Show a destructive variant with a red warning icon.
+- Toast: bottom-centre, radius 12px, with success, error, and info variants and an auto-dismiss progress line.
+- Skeleton loaders for a card, a list row, and a table row.
+
+EMPTY STATES — one consistent pattern: a soft line illustration, a bold single line explaining the emptiness, a muted supporting line, and one primary action. Produce variants for: no appointments, no reports, no messages, no orders, no lab results, no search results, and an empty cart.
+
+ERROR STATES
+- 404 page: large "٤٠٤" in a soft teal, "الصفحة غير موجودة", and a "العودة للرئيسية" button.
+- 500 page: "حدث خطأ ما" with a "إعادة المحاولة" button.
+- Offline banner pinned under the top bar: "لا يوجد اتصال بالإنترنت" in amber.
+- Permission denied screen: a lock icon with "ليس لديك صلاحية لعرض هذه الصفحة".
+
+RESPONSIVE RULES
+Show how a data-dense screen (the appointments list) adapts across 1440px, 768px, and 390px: the sidebar collapses to a drawer, multi-column card rows restack into stacked blocks, secondary metadata is hidden behind a details toggle, and action buttons become full-width. Tap targets stay at least 44px.
+
+ACCESSIBILITY
+Body text must hold at least 4.5:1 contrast on its background. Never encode meaning in colour alone — always pair a status colour with a label or icon. Every interactive element needs a visible focus ring in #0E7490.</pre>
+  </div>
+
+  <h2 class="sec">ترتيب مقترح للتنفيذ <span class="n">06</span></h2>
+  <ol class="steps">
+    <li><b>برومبت الأساس</b> — يثبّت الهوية.</li>
+    <li><b>الصفحة الرئيسية</b> — أهم شاشة، وبتحدد شكل كل اللي بعدها.</li>
+    <li><b>حالات النظام</b> — اعملها بدري عشان باقي الشاشات تمشي عليها.</li>
+    <li><b>شِل المريض + اللوحة</b> — الإطار اللي كل شاشات المريض جواه.</li>
+    <li>باقي الصفحات بالترتيب اللي يناسبك.</li>
+  </ol>
+
+  <div class="how">
+    <b>نصيحة:</b> بعد ما تاخد أول نتيجة للصفحة الرئيسية، ابعت للأداة تعديل واحد محدد في كل مرة (مثلاً «كبّر السيرش بار وخلي التابات أوضح») بدل ما تعيد البرومبت كله — النتيجة بتبقى أدق.
+  </div>
+
+  <footer>Avicena — نظام التصميم «Clinical Clarity» · الألوان والخطوط مأخوذة من <span style="font-family:var(--mono)">tailwind.config.ts</span> في الريبو.</footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copy').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const el = document.getElementById(btn.dataset.t);
+      if (!el) return;
+      try {
+        await navigator.clipboard.writeText(el.textContent);
+        const old = btn.textContent;
+        btn.textContent = 'تم النسخ ✓';
+        btn.classList.add('done');
+        setTimeout(() => { btn.textContent = old; btn.classList.remove('done'); }, 1600);
+      } catch (e) {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        const s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+      }
+    });
+  });
+</script>

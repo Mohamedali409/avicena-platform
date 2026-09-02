@@ -5,12 +5,20 @@ import { useQuery } from "@tanstack/react-query";
 import { getStats } from "@/features/patient/api";
 import { listAppointments } from "@/features/booking/api";
 import { useAuth } from "@/store/auth.store";
+import { DashboardHeader } from "@/components/shared/DashboardHeader";
+import { StatCard, type StatTint } from "@/components/shared/StatCard";
 
 const STAT_CARDS = [
-  { key: "appointments", label: "المواعيد", icon: "calendar_month", href: "/patient/appointments" },
-  { key: "consultations", label: "الاستشارات", icon: "clinical_notes", href: "/patient/consultations" },
-  { key: "reports", label: "التقارير", icon: "description", href: "/patient/reports" },
-] as const;
+  { key: "appointments", label: "المواعيد", icon: "calendar_month", href: "/patient/appointments", tint: "primary" },
+  { key: "consultations", label: "الاستشارات", icon: "clinical_notes", href: "/patient/consultations", tint: "blue" },
+  { key: "reports", label: "التقارير", icon: "description", href: "/patient/reports", tint: "green" },
+] as const satisfies readonly {
+  key: "appointments" | "consultations" | "reports";
+  label: string;
+  icon: string;
+  href: string;
+  tint: StatTint;
+}[];
 
 const ACTIONS = [
   {
@@ -51,40 +59,25 @@ export default function PatientDashboard() {
     .slice(0, 3);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      {/* Greeting */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-primary to-primary-container p-6 text-white shadow-card md:p-8">
-        <div className="relative z-10">
-          <h1 className="text-2xl font-bold md:text-3xl">
-            أهلاً، {name ?? "بك"} 👋
-          </h1>
-          <p className="mt-1 text-white/85">
-            ملخّص نشاطك الصحي وأهم الإجراءات السريعة
-          </p>
-        </div>
-        <span className="material-symbols-outlined pointer-events-none absolute -left-4 -top-4 text-[140px] text-white/10">
-          favorite
-        </span>
-      </div>
+    <div className="space-y-8">
+      <DashboardHeader
+        title={`أهلاً، ${name ?? "بك"} 👋`}
+        subtitle="ملخّص نشاطك الصحي وأهم الإجراءات السريعة"
+        watermark="favorite"
+        action={{ href: "/doctors", label: "احجز موعد", icon: "event_available" }}
+      />
 
       {/* Stat tiles */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <section className="grid grid-cols-2 gap-4 md:grid-cols-3">
         {STAT_CARDS.map((c) => (
-          <Link
+          <StatCard
             key={c.key}
+            icon={c.icon}
+            label={c.label}
+            tint={c.tint}
             href={c.href}
-            className="flex items-center gap-4 rounded-2xl border border-outline-variant/40 bg-white p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-container/10 text-primary-container">
-              <span className="material-symbols-outlined">{c.icon}</span>
-            </div>
-            <div>
-              <p className="text-headline-md text-on-surface">
-                {stats ? (stats[c.key] ?? 0) : "—"}
-              </p>
-              <p className="text-caption text-on-surface-variant">{c.label}</p>
-            </div>
-          </Link>
+            value={stats ? (stats[c.key] ?? 0) : "—"}
+          />
         ))}
       </section>
 
@@ -103,7 +96,7 @@ export default function PatientDashboard() {
               return (
                 <li
                   key={a._id}
-                  className="flex items-center gap-4 rounded-xl bg-white p-4 shadow-card"
+                  className="flex items-center gap-4 rounded-2xl border border-outline-variant/60 bg-white p-4 shadow-card"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-container-low text-primary">
                     <span className="material-symbols-outlined">stethoscope</span>
@@ -131,10 +124,10 @@ export default function PatientDashboard() {
             <Link
               key={a.href}
               href={a.href}
-              className={`group flex flex-col gap-3 rounded-xl p-6 shadow-card transition-all hover:shadow-card-hover ${
+              className={`group flex flex-col gap-3 rounded-2xl p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover ${
                 a.primary
                   ? "bg-primary-container text-white"
-                  : "bg-white text-on-surface"
+                  : "border border-outline-variant/60 bg-white text-on-surface"
               }`}
             >
               <span

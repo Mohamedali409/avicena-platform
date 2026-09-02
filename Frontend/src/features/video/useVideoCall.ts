@@ -191,12 +191,19 @@ export function useVideoCall(): UseVideoCallResult {
 
     pc.ontrack = (e) => setRemoteStream(e.streams[0]);
 
+    // connectionState is the ideal signal, but on some Android Chrome builds it
+    // lags/stalls — iceConnectionState is more reliable, so we watch both.
+    const markConnected = () => setStatus("in-call");
     pc.onconnectionstatechange = () => {
       const st = pc.connectionState;
-      if (st === "connected") setStatus("in-call");
+      if (st === "connected") markConnected();
       if (st === "failed" || st === "disconnected" || st === "closed") {
         setStatus((s) => (s === "in-call" ? "ended" : s));
       }
+    };
+    pc.oniceconnectionstatechange = () => {
+      const st = pc.iceConnectionState;
+      if (st === "connected" || st === "completed") markConnected();
     };
 
     pcRef.current = pc;

@@ -29,4 +29,19 @@ const stopSchedule = catchAsync(async (req, res) => {
   successResponse(res, "تم إيقاف التذكيرات", { schedule });
 });
 
-export { createSchedule, createFromReport, listSchedules, stopSchedule };
+const logDose = catchAsync(async (req, res) => {
+  const schedule = await medicationService.logDose(
+    req.userId,
+    req.params.id,
+    req.body,
+  );
+  successResponse(res, "تم تسجيل الجرعة", { schedule });
+});
+
+export {
+  createSchedule,
+  createFromReport,
+  listSchedules,
+  stopSchedule,
+  logDose,
+};
