@@ -8,11 +8,11 @@ import * as labRepository from "../../labs/labs.repository.js";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { sendPharmacyCredentialsEmail } from "../../../infrastructure/mail/mail.service.js";
-import { logAudit } from "../../../audit/audit.service.js";
+import { logAudit } from "../../audit/audit.service.js";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCES,
-} from "../../../audit/audit.constants.js";
+} from "../../audit/audit.constants.js";
 
 const generatePassword = () => {
   return crypto.randomBytes(6).toString("hex");
