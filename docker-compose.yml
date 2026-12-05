@@ -103,6 +103,36 @@ services:
     networks:
       - avicena-net
 
+  # ---------------- Frontend ----------------
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+      target: dev
+
+    container_name: avicena-frontend
+    restart: unless-stopped
+
+    environment:
+      NODE_ENV: development
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+      NEXT_PUBLIC_SOCKET_URL: ${NEXT_PUBLIC_SOCKET_URL:-http://localhost:4000}
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+
+    ports:
+      - "3000:3000"
+
+    volumes:
+      - ./Frontend:/app
+      - /app/node_modules
+      - /app/.next
+
+    depends_on:
+      - backend
+
+    networks:
+      - avicena-net
+
   # ---------------- Prometheus ----------------
   prometheus:
     image: prom/prometheus:latest
