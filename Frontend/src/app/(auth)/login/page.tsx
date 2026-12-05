@@ -176,33 +176,32 @@ export default function LoginPage() {
               <span>تسجيل الدخول عبر جوجل</span>
             </button> */}
 
-            <div className="mt-4 flex justify-center">
-              <GoogleLogin
-                theme="outline"
-                shape="pill"
-                text="signin_with"
-                // locale="ar"
-                onSuccess={async (credentialResponse) => {
-                  console.log(credentialResponse);
-                  console.log(credentialResponse.credential);
-                  console.log(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
-                  if (!credentialResponse.credential) return;
-                  try {
-                    const session = await useAuth
-                      .getState()
-                      .googleLogin(credentialResponse.credential);
-                    router.replace(homeFor(session.role));
-                  } catch (error) {
-                    setApiError(
-                      getErrorMessage(error, "فشل تسجيل الدخول عبر جوجل"),
-                    );
-                  }
-                }}
-                onError={() => {
-                  setApiError("فشل التسجيل عبر جوجل");
-                }}
-              />
-            </div>
+            {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() ? (
+              <div className="mt-4 flex justify-center">
+                <GoogleLogin
+                  theme="outline"
+                  shape="pill"
+                  text="signin_with"
+                  // locale="ar"
+                  onSuccess={async (credentialResponse) => {
+                    if (!credentialResponse.credential) return;
+                    try {
+                      const session = await useAuth
+                        .getState()
+                        .googleLogin(credentialResponse.credential);
+                      router.replace(homeFor(session.role));
+                    } catch (error) {
+                      setApiError(
+                        getErrorMessage(error, "فشل تسجيل الدخول عبر جوجل"),
+                      );
+                    }
+                  }}
+                  onError={() => {
+                    setApiError("فشل التسجيل عبر جوجل");
+                  }}
+                />
+              </div>
+            ) : null}
           </form>
 
           <p className="mt-8 text-center text-body-md text-on-surface-variant">
