@@ -19,7 +19,7 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-[60] flex h-[68px] items-stretch justify-around border-t border-[#E7E0D3] bg-[#FBF8F1]/95 px-1 shadow-[0_-4px_20px_rgba(10,46,47,0.06)] backdrop-blur md:hidden"
+      className="fixed bottom-0 left-0 right-0 z-[60] flex h-[68px] items-stretch justify-around border-t border-slate-200/80 bg-white/95 px-1 shadow-[0_-4px_20px_rgba(11,28,48,0.06)] backdrop-blur md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       {ITEMS.map((it) => {
@@ -29,12 +29,12 @@ export function MobileBottomNav() {
             key={it.seg}
             href={it.href}
             className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-              active ? "text-[#146B69]" : "text-[#6B7B79]"
+              active ? "text-primary-container" : "text-slate-500"
             }`}
           >
             <span
               className={`flex h-8 w-11 items-center justify-center rounded-full transition-colors ${
-                active ? "bg-[#146B69] text-white" : "bg-transparent"
+                active ? "bg-primary-container text-white" : "bg-transparent"
               }`}
             >
               <span
